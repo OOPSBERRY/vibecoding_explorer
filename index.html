@@ -184,9 +184,12 @@
   .sub-h { margin: 34px 0 0; font-size: 17px; color: var(--muted); }
   .sub-h + .cols3 { margin-top: 12px; }
 
-  .about-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 40px; border-top: 1px solid var(--ink); }
+  .about-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 40px; border-top: 1px solid var(--ink); }
   .insta { display: flex; flex-direction: column; gap: 10px; padding: 28px 32px 28px 0; }
   .insta + .insta { padding-left: 32px; border-left: 1px solid var(--line); }
+  .fb-qr { width: 150px; height: 150px; }
+  .fb-qr svg { display: block; width: 100%; height: 100%; }
+  .fb-qr p { margin: 0; font-size: 14px; color: var(--muted); }
   .insta .big-line { font-size: clamp(22px, 2.4vw, 34px); font-weight: 400; line-height: 1.2; letter-spacing: -0.03em; }
   .insta .lab { font-family: var(--mono); font-size: 26px; line-height: 1.2; color: var(--accent); }
   .insta .handle { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.2; font-weight: 400; letter-spacing: -0.03em; color: var(--ink); text-decoration: none; }
@@ -565,6 +568,11 @@
             <a class="handle" href="https://www.instagram.com/minfp.lab/" target="_blank" rel="noopener">@minfp.lab</a>
             <span class="hint">팔로우하시면 다양한 웹앱을 즐기실 수 있어요.</span>
           </div>
+          <div class="insta fb">
+            <span class="lab">방명록</span>
+            <div class="fb-qr" id="fbQr"></div>
+            <span class="hint">만들어 줬으면 하는 웹게임을 알려 주세요. 휴대폰 카메라로 찍으면 열려요.</span>
+          </div>
         </div>
         <p class="note">집현전 부스를 찾아주셔서 감사합니다!</p>
       </div>
@@ -593,6 +601,8 @@
 <script>
 /* QR 코드에 담을 주소: 이 체험관을 공개한 주소로 바꿔 주세요 */
 const APP_URL = "https://vibecodingexplorer.vercel.app/";
+/* 방명록(구글 설문) 주소 */
+const FEEDBACK_URL = "https://forms.gle/mhySM5QJZomqD6id9";
 
 /* =========================================================
    만들어질 앱 재료
@@ -1616,7 +1626,7 @@ const SCREENS = [
   { el: "s-check", ch: 3, next: "확인하러 가기" },
   { el: "s-work", ch: 3, work: true, enter: () => setWorkMode("check") },
   { el: "s-summary", ch: 4, next: "만든 사람" },
-  { el: "s-about", ch: 4, next: "처음으로", onNext: () => goHome() }
+  { el: "s-about", ch: 4, next: "처음으로", onNext: () => goHome(), enter: () => drawQr(document.getElementById("fbQr"), FEEDBACK_URL, "방명록 설문 QR 코드") }
 ];
 
 let cur = 0;
@@ -2183,20 +2193,22 @@ document.querySelectorAll(".lead, .note, .callout, .cols3 p, .cbox .res").forEac
 });
 
 /* QR 코드 창 */
-function showQr() {
-  const box = document.getElementById("qrBox");
-  document.getElementById("qrUrl").textContent = APP_URL;
+function drawQr(box, url, label) {
   if (typeof qrcode === "undefined") {
     box.innerHTML = "<p>QR 코드를 만들 수 없어요</p>";
-  } else {
-    const qr = qrcode(0, "M");
-    qr.addData(APP_URL);
-    qr.make();
-    const n = qr.getModuleCount();
-    let d = "";
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) d += "M" + x + " " + y + "h1v1h-1z";
-    box.innerHTML = '<svg viewBox="-2 -2 ' + (n + 4) + " " + (n + 4) + '" role="img" aria-label="이 체험관 주소 QR 코드"><rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#ffffff"/><path d="' + d + '" fill="#1c1c1a"/></svg>';
+    return;
   }
+  const qr = qrcode(0, "M");
+  qr.addData(url);
+  qr.make();
+  const n = qr.getModuleCount();
+  let d = "";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) d += "M" + x + " " + y + "h1v1h-1z";
+  box.innerHTML = '<svg viewBox="-2 -2 ' + (n + 4) + " " + (n + 4) + '" role="img" aria-label="' + label + '"><rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#ffffff"/><path d="' + d + '" fill="#1c1c1a"/></svg>';
+}
+function showQr() {
+  document.getElementById("qrUrl").textContent = APP_URL;
+  drawQr(document.getElementById("qrBox"), APP_URL, "이 체험관 주소 QR 코드");
   document.getElementById("qrModal").hidden = false;
 }
 document.getElementById("qrBtn").onclick = showQr;
