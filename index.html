@@ -1,0 +1,2209 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바이브코딩 체험관</title>
+<style>
+  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 300; font-display: swap; src: url("fonts/IBMPlexSansKR-Light.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 400; font-display: swap; src: url("fonts/IBMPlexSansKR-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Sans KR"; font-weight: 500; font-display: swap; src: url("fonts/IBMPlexSansKR-Medium.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap; src: url("fonts/IBMPlexMono-Regular.woff2") format("woff2"); }
+
+  :root {
+    --bg: #f3f2ee;
+    --surface: #fbfbf9;
+    --ink: #1c1c1a;
+    --ink-2: #2f2e2b;
+    --muted: #5e5c56;
+    --line: #dad8d1;
+    --accent: #d9480f;
+    --accent-soft: #f8e3d6;
+    --code-bg: #1f1f1c;
+    --code-ink: #d9d6ce;
+    --code-muted: #6f6d66;
+    --code-line: #33332f;
+    --mono: "IBM Plex Mono", "IBM Plex Sans KR", "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "IBM Plex Sans KR", -apple-system, "Apple SD Gothic Neo", sans-serif;
+    font-weight: 500;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  h1, h2, h3, b, strong, th { font-weight: 500; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  #app { height: 100vh; display: flex; flex-direction: column; }
+
+  /* ---------- 상단 ---------- */
+  header {
+    flex-shrink: 0;
+    display: flex; align-items: center; gap: 10px;
+    height: 56px; padding: 0 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { font-size: 16px; font-weight: 500; margin-right: 12px; }
+  .chapters { display: flex; height: 100%; margin: 0 auto; }
+  .chapter {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 16px;
+    font-size: 15px; color: var(--muted);
+    border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+  }
+  .chapter .k { font-family: var(--mono); font-size: 12px; }
+  .chapter.on { color: var(--ink); border-bottom-color: var(--accent); }
+  .chapter.on .k { color: var(--accent); }
+  .hbtn { padding: 7px 12px; font-size: 13px; background: none; border: 1px solid var(--line); border-radius: 3px; }
+  .hbtn:hover { border-color: var(--ink); }
+
+  /* ---------- 화면 공통 ---------- */
+  .deck { flex: 1; min-height: 0; position: relative; }
+  .screen { position: absolute; inset: 0; display: none; }
+  .screen.on { display: flex; }
+  .slide { flex-direction: column; padding: 44px 72px 112px; overflow: auto; }
+  .slide > .inner { width: 100%; max-width: 1240px; margin-block: auto; }
+  #s-builder h2 { margin-bottom: 16px; }
+  #s-builder .pstatus { margin-top: 8px; }
+  .eyebrow { margin-bottom: 18px; font-family: var(--mono); font-size: 15px; color: var(--accent); }
+  .slide h2 {
+    margin: 0 0 22px;
+    font-size: clamp(30px, 3.8vw, 56px); font-weight: 400;
+    line-height: 1.15; letter-spacing: -0.035em;
+  }
+  .slide h2 em, .big em { font-style: normal; color: var(--accent); }
+  .lead { max-width: none; margin: 0; font-size: 21px; line-height: 1.75; color: var(--ink-2); }
+  .big {
+    margin: 0 0 28px;
+    font-size: clamp(36px, 5vw, 76px); font-weight: 400;
+    line-height: 1.1; letter-spacing: -0.04em;
+  }
+  .sent { display: block; }
+  .note { margin-top: 28px; font-size: 17px; color: var(--muted); line-height: 1.6; }
+
+  .nav {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+    display: flex; align-items: center; gap: 10px;
+    height: 76px; padding: 0 72px;
+    background: var(--bg); border-top: 1px solid var(--line);
+  }
+  .nav .count { margin-right: auto; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .btn-main {
+    display: inline-flex; align-items: center; gap: 14px;
+    padding: 14px 22px;
+    font-size: 16px; font-weight: 500;
+    background: var(--ink); color: #fff;
+    border: 0; border-radius: 3px;
+  }
+  .btn-main:hover { background: var(--accent); }
+  .btn-main:disabled { cursor: default; background: var(--line); color: var(--muted); }
+  .btn-sub { padding: 14px 20px; font-size: 16px; background: none; border: 1px solid var(--line); border-radius: 3px; }
+  .btn-sub:hover { border-color: var(--ink); }
+
+  /* 3칸 */
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 40px; border-top: 1px solid var(--ink); }
+  .cols3 > div { padding: 24px 28px 8px; border-right: 1px solid var(--line); }
+  .cols3 > div:first-child { padding-left: 0; }
+  .cols3 > div:last-child { padding-right: 0; border-right: 0; }
+  .cols3 .n { font-family: var(--mono); font-size: 13px; color: var(--accent); }
+  .cols3 h3 { margin: 12px 0 10px; font-size: 24px; letter-spacing: -0.02em; }
+  .cols3 p { margin: 0; font-size: 19px; line-height: 1.7; color: var(--ink-2); }
+  .cols3 .ex { margin-top: 14px; font-size: 16px; color: var(--muted); }
+  .cols3 .ex s { color: var(--muted); }
+  .cols3 .ex span { color: var(--ink); }
+
+  /* 프롬프트 설명 */
+  .compare { display: grid; grid-template-columns: 1fr 1.7fr; gap: 20px; margin-top: 36px; }
+  .cbox { padding: 26px 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 3px; }
+  .cbox.good { border-color: var(--ink); }
+  .cbox .lab { margin-bottom: 10px; font-size: 15px; color: var(--muted); }
+  .cbox.good .lab { color: var(--accent); }
+  .cbox .say { font-size: 25px; line-height: 1.4; }
+  .cbox .res { margin-top: 14px; font-size: 17px; line-height: 1.6; color: var(--muted); }
+
+  /* 빈칸·밑줄 낱말: 낱말 바로 아래 밑줄, 그 아래 이름표. 낱말은 줄 중간에서 갈라지지 않아요 */
+  .seg, .slot {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: top; margin-bottom: 10px;
+  }
+  .seg .w, .slot .w { padding: 0 2px 2px; border-bottom: 2px solid var(--accent); white-space: nowrap; }
+  .seg i, .slot i {
+    margin-top: 5px;
+    font-style: normal; font-family: var(--mono); font-size: 12px; line-height: 1;
+    color: var(--accent); white-space: nowrap;
+  }
+
+  /* 프롬프트 만들기 */
+  .psentence {
+    margin-top: 0; padding: 24px 28px 12px;
+    font-size: clamp(22px, 2.3vw, 32px); line-height: 1.4;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 3px;
+  }
+  .slot .w { min-width: 150px; padding: 0 6px 2px; text-align: center; color: var(--muted); border-bottom: 2px dashed var(--muted); }
+  .slot i { color: var(--muted); }
+  .slot.filled .w { color: var(--ink); border-bottom: 2px solid var(--accent); }
+  .slot.filled i { color: var(--accent); }
+  .pstatus { margin-top: 12px; font-size: 17px; color: var(--muted); }
+  .pstatus.done { color: var(--accent); }
+  .pgroups { display: grid; grid-template-columns: 1fr 1.7fr 1fr 1fr; gap: 20px; margin-top: 20px; }
+  .pgroup.grid2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 6px; align-content: start; }
+  .pgroup.grid2 h3 { grid-column: 1 / -1; }
+  .pgroup h3 { margin: 0 0 10px; font-size: 17px; color: var(--muted); }
+  .pgroup h3 .k { margin-right: 8px; font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .opt {
+    display: block; width: 100%; margin-bottom: 5px;
+    padding: 9px 14px;
+    font-size: 17px; text-align: left;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 3px;
+  }
+  .opt:hover { border-color: var(--ink); }
+  .opt.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .opt .lv { float: right; margin-top: 2px; padding: 1px 6px; font-size: 11px; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; }
+  .opt.on .lv { color: #f0a36b; border-color: #f0a36b; }
+  .pgroup .pnote { display: block; margin-top: 4px; font-size: 12px; color: var(--accent); }
+  .opt.multi { display: flex; align-items: center; gap: 10px; }
+  .opt.multi::before { content: ""; flex-shrink: 0; width: 12px; height: 12px; border: 1px solid var(--muted); }
+  .opt.multi.on::before { background: var(--accent); border-color: var(--accent); }
+  .pgroup .wait { padding: 12px 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+
+  /* AI가 만들기 설명 */
+  .myprompt { margin: 6px 0 0; padding: 16px 22px; font-size: 21px; line-height: 1.6; background: var(--surface); border-left: 2px solid var(--accent); }
+  .myprompt .lab { display: block; margin-bottom: 4px; font-size: 12px; color: var(--muted); }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 30px; border-top: 1px solid var(--line); }
+  .flow div { padding: 16px 16px 0 0; font-size: 20px; }
+  .flow .n { display: block; margin-bottom: 6px; font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .flow div:not(:last-child)::after { content: "→"; margin-left: 10px; color: var(--muted); }
+  .sub-h { margin: 34px 0 0; font-size: 17px; color: var(--muted); }
+  .sub-h + .cols3 { margin-top: 12px; }
+
+  .about-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 40px; border-top: 1px solid var(--ink); }
+  .insta { display: flex; flex-direction: column; gap: 10px; padding: 28px 32px 28px 0; }
+  .insta + .insta { padding-left: 32px; border-left: 1px solid var(--line); }
+  .insta .big-line { font-size: clamp(22px, 2.4vw, 34px); font-weight: 400; line-height: 1.2; letter-spacing: -0.03em; }
+  .insta .lab { font-family: var(--mono); font-size: 26px; line-height: 1.2; color: var(--accent); }
+  .insta .handle { font-size: clamp(22px, 2.4vw, 34px); line-height: 1.2; font-weight: 400; letter-spacing: -0.03em; color: var(--ink); text-decoration: none; }
+  .insta .handle:hover { color: var(--accent); }
+  .insta .hint { font-size: 17px; color: var(--muted); }
+  .qr-btn { display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; }
+  .qr-ico { width: 16px; height: 16px; border: 2px solid currentColor; box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 6px currentColor; }
+  .qr-modal { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(28, 28, 26, .55); }
+  .qr-card { width: min(440px, 100%); padding: 32px; text-align: center; background: var(--surface); border-radius: 4px; }
+  .qr-card .eyebrow { margin-bottom: 8px; }
+  .qr-card h3 { margin: 0 0 20px; font-size: 26px; font-weight: 400; }
+  .qr-box { width: 280px; height: 280px; margin: 0 auto; }
+  .qr-box svg { display: block; width: 100%; height: 100%; }
+  .qr-box p { margin: 0; padding-top: 110px; color: var(--muted); }
+  .qr-url { margin: 16px 0 20px; font-family: var(--mono); font-size: 13px; color: var(--muted); word-break: break-all; }
+  .callout { margin-top: 30px; padding: 18px 22px; font-size: 20px; line-height: 1.6; background: var(--accent-soft); border-radius: 3px; }
+
+  /* ---------- 작업 화면 ---------- */
+  .screen.work.on { display: grid; grid-template-columns: 380px minmax(0, 1fr) minmax(0, 1.15fr); }
+  .pane { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+  .pane-head {
+    flex-shrink: 0;
+    display: flex; align-items: center; gap: 10px;
+    height: 44px; padding: 0 16px;
+    font-size: 13px; color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  .pane-head .title { color: var(--ink); font-weight: 500; }
+  .pane-head .sp { flex: 1; }
+
+  .msgs { flex: 1; overflow: auto; padding: 20px 18px; display: flex; flex-direction: column; gap: 20px; }
+  .msg .who { margin-bottom: 6px; font-size: 12px; color: var(--muted); }
+  .msg.user { align-self: flex-end; max-width: 92%; }
+  .msg.user .who { text-align: right; }
+  .msg.user .bubble { padding: 12px 14px; font-size: 16px; line-height: 1.6; background: var(--ink); color: #f5f4f0; border-radius: 4px; }
+  .msg.ai .body { font-size: 16px; line-height: 1.7; }
+  .msg.ai .body p { margin: 0 0 8px; }
+  .steps { list-style: none; margin: 0; padding: 0; font-size: 15px; color: var(--muted); }
+  .steps:not(:empty) { margin-bottom: 10px; }
+  .steps li { display: flex; gap: 10px; align-items: baseline; padding: 3px 0; line-height: 1.5; }
+  .steps li::before { content: ""; flex-shrink: 0; width: 7px; height: 7px; border: 1px solid var(--muted); transform: translateY(-1px); }
+  .steps li.run { color: var(--ink); }
+  .steps li.run::before { border-color: var(--accent); animation: blink .8s infinite; }
+  .steps li.done::before { background: var(--ink); border-color: var(--ink); }
+  @keyframes blink { 50% { background: var(--accent); } }
+  .stat { margin-top: 4px; font-size: 13px; color: var(--accent); }
+  .appear { animation: appear .35s ease-out; }
+  @keyframes appear { from { opacity: 0; transform: translateY(4px); } }
+
+  .dock { flex-shrink: 0; max-height: 62%; overflow: auto; padding: 16px; background: var(--surface); border-top: 1px solid var(--line); }
+  .dock-note { margin: 0 0 12px; font-size: 16px; line-height: 1.6; }
+  .dock-note:last-child { margin: 0; }
+  .dock-title { margin-bottom: 12px; font-size: 16px; font-weight: 500; }
+  .dock-title span { margin-left: 6px; font-size: 12px; color: var(--muted); }
+  .r2-row { margin-bottom: 12px; }
+  .r2-label { margin-bottom: 6px; font-family: var(--mono); font-size: 13px; color: var(--accent); }
+  .r2-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chipx { padding: 8px 11px; font-size: 15px; line-height: 1.4; text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; }
+  .chipx:hover { border-color: var(--ink); }
+  .chipx.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chipx.keep.on { background: var(--line); color: var(--ink); border-color: var(--line); }
+  .r2-wait { font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .r2-sentence { min-height: 46px; margin: 4px 0 12px; padding: 10px 12px; font-size: 15.5px; line-height: 1.6; background: #fff; border: 1px solid var(--line); border-radius: 3px; }
+  .r2-sentence.is-empty { color: var(--muted); }
+  .dock-btns { display: flex; gap: 8px; }
+  .primary { flex: 1; padding: 12px 14px; font-size: 15px; font-weight: 500; background: var(--ink); color: #fff; border: 0; border-radius: 3px; }
+  .primary:hover { background: var(--accent); }
+  .primary:disabled { cursor: default; background: var(--line); color: var(--muted); }
+  .secondary { padding: 12px 14px; font-size: 15px; background: none; border: 1px solid var(--ink); border-radius: 3px; }
+  .secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* 코드 */
+  .code-pane { position: relative; background: var(--code-bg); border-right-color: #000; }
+  .code-pane .pane-head { color: var(--code-muted); border-bottom-color: var(--code-line); }
+  .code-pane .pane-head .title { color: var(--code-ink); font-family: var(--mono); font-size: 12.5px; }
+  .parts { flex-shrink: 0; display: flex; gap: 6px; padding: 8px 16px; border-bottom: 1px solid var(--code-line); }
+  .parts span { padding: 3px 8px; font-size: 12px; color: var(--code-muted); border: 1px solid #3a3a36; border-radius: 3px; transition: all .2s; }
+  .parts span.on { color: var(--code-bg); background: #f0a36b; border-color: #f0a36b; }
+  .code-body {
+    position: relative; flex: 1; overflow: auto;
+    padding: 12px 0;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.6;
+    color: var(--code-ink);
+  }
+  .code-body, .parts span, .code-pane .pane-head .title { font-weight: 400; }
+  .ln { display: flex; white-space: pre; }
+  .ln .no { flex-shrink: 0; width: 46px; padding-right: 14px; text-align: right; color: var(--code-muted); user-select: none; }
+  .ln .tx { padding-right: 18px; }
+  .ln.add { background: rgba(217, 72, 15, .17); }
+  .ln.add .no { color: #f0a36b; box-shadow: inset 2px 0 0 var(--accent); }
+  .t-tag { color: #f0a36b; }
+  .t-str { color: #b5cf8f; }
+  .t-kw { color: #93b4dd; }
+  .caret { display: inline-block; width: 7px; height: 1.15em; vertical-align: text-bottom; background: var(--accent); }
+  .code-empty { padding: 8px 22px; font-family: "IBM Plex Sans KR", sans-serif; font-size: 14px; line-height: 1.8; color: var(--code-muted); }
+  .skip { padding: 5px 10px; font-size: 12px; color: var(--code-ink); background: none; border: 1px solid #4a4a45; border-radius: 3px; }
+  .skip:hover { border-color: var(--code-ink); }
+  .code-intro {
+    position: absolute; left: 0; right: 0; top: 44px; bottom: 0; z-index: 2;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 32px 36px;
+    background: var(--code-bg); color: var(--code-ink);
+    animation: appear .4s ease-out;
+  }
+  .code-intro h3 { margin: 0 0 12px; font-size: 24px; font-weight: 400; letter-spacing: -0.02em; }
+  .code-intro p { margin: 0 0 22px; font-size: 16px; line-height: 1.7; color: #b3b0a8; }
+  .code-intro ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--code-line); }
+  .code-intro li { display: flex; gap: 14px; padding: 12px 0; font-size: 15px; line-height: 1.5; border-bottom: 1px solid var(--code-line); }
+  .code-intro li b { flex-shrink: 0; width: 92px; font-family: var(--mono); font-size: 12.5px; color: #f0a36b; }
+  .code-intro .track { margin-top: 24px; width: 100%; height: 2px; background: var(--code-line); }
+  .code-intro .track div { width: 0; height: 100%; background: #f0a36b; }
+
+  /* 미리보기 */
+  .preview-pane { border-right: 0; background: var(--surface); }
+  .addr {
+    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    padding: 5px 10px;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 3px;
+  }
+  .missions { flex-shrink: 0; padding: 14px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .m-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; font-size: 15px; }
+  .m-head .t { font-weight: 500; }
+  .m-head .k { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .m-head .s { font-size: 12px; color: var(--muted); }
+  .m-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .m-item {
+    display: flex; gap: 8px; align-items: flex-start;
+    padding: 9px 10px;
+    font-size: 14.5px; line-height: 1.45; text-align: left;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 3px;
+  }
+  .m-item:hover { border-color: var(--ink); }
+  .m-item .box { flex-shrink: 0; width: 12px; height: 12px; margin-top: 3px; border: 1px solid var(--muted); }
+  .m-item.on { border-color: var(--ink); }
+  .m-item.on .box { background: var(--accent); border-color: var(--accent); }
+  .m-foot { margin-top: 10px; font-size: 14.5px; }
+  .hint-btn { padding: 0; font-size: 13px; color: var(--accent); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+  .hint-text { margin: 0; padding: 10px 12px; line-height: 1.6; background: var(--accent-soft); border-radius: 3px; }
+  .stage { flex: 1; min-height: 0; position: relative; }
+  #frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+  .empty, .building {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    padding: 24px; text-align: center;
+    color: var(--muted); background: var(--surface);
+  }
+  .empty .big2 { font-size: 22px; color: var(--ink); }
+  .empty .frame-mark { width: 120px; height: 84px; margin-bottom: 8px; border: 1px dashed var(--line); }
+  .building { background: rgba(251, 251, 249, .95); }
+  .track { width: 220px; height: 2px; background: var(--line); }
+  #bar { width: 0; height: 100%; background: var(--accent); }
+  .stage.flash::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: 2px solid var(--accent); animation: flash 1.4s forwards; }
+  @keyframes flash { to { opacity: 0; } }
+  .check-hint {
+    position: absolute; left: 16px; right: 16px; bottom: 16px;
+    padding: 13px 16px;
+    font-size: 14px; line-height: 1.5;
+    color: #f5f4f0; background: var(--ink); border-radius: 3px;
+    pointer-events: none;
+    animation: appear .4s ease-out;
+  }
+
+  @media (max-width: 1180px) {
+    .screen.work.on { grid-template-columns: 340px minmax(0, 1fr) minmax(0, 1fr); }
+    .chapter { padding: 0 10px; }
+    .slide { padding: 36px 40px 112px; }
+    .nav { padding: 0 40px; }
+    .pgroups { grid-template-columns: repeat(2, 1fr); }
+    .m-list { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 900px) {
+    body { overflow: auto; }
+    .chapters, .brand { display: none; }
+    header { justify-content: flex-end; }
+    .slide { padding: 28px 16px 112px; }
+    .nav { padding: 0 16px; }
+    .cols3, .compare, .flow, .pgroups, .about-grid { grid-template-columns: 1fr; }
+    .insta + .insta { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+    .cols3 > div, .cols3 > div:first-child { padding: 20px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+    .flow div:not(:last-child)::after { content: ""; }
+    .screen.work.on { display: flex; flex-direction: column; overflow: auto; }
+    .pane { border-right: 0; border-bottom: 1px solid var(--line); }
+    .chat-pane { min-height: 80vh; }
+    .code-pane { height: 50vh; flex-shrink: 0; }
+    .preview-pane { height: 85vh; flex-shrink: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">바이브코딩 체험관</div>
+    <nav class="chapters" id="chapters">
+      <div class="chapter">시작</div>
+      <div class="chapter"><span class="k">1</span>말하기</div>
+      <div class="chapter"><span class="k">2</span>AI가 만들기</div>
+      <div class="chapter"><span class="k">3</span>확인하기</div>
+      <div class="chapter">정리</div>
+    </nav>
+    <button class="hbtn" id="fsBtn">전체 화면</button>
+    <button class="hbtn" id="homeBtn">처음으로</button>
+  </header>
+
+  <div class="deck">
+    <!-- 01 표지 -->
+    <section class="screen slide" id="s-cover">
+      <div class="inner">
+        <div class="eyebrow">바이브코딩 체험관</div>
+        <h1 class="big">코드를 몰라도 <em>말로</em> 앱을 만들어요</h1>
+        <p class="lead">오늘은 AI에게 말로 부탁해서 작은 앱을 하나 직접 만들어 볼 거예요. 설명을 보고, 직접 해 보고, 다음으로 넘어가면 돼요.</p>
+        <p class="note">이 체험판은 인터넷이나 AI 연결 없이, 미리 준비된 결과로 바이브코딩이 어떻게 돌아가는지 보여줘요.</p>
+        <button class="btn-sub qr-btn" id="qrBtn"><span class="qr-ico" aria-hidden="true"></span>QR 코드로 휴대폰에서 열기</button>
+      </div>
+    </section>
+
+    <!-- 02 바이브코딩이란 -->
+    <section class="screen slide" id="s-what">
+      <div class="inner">
+        <div class="eyebrow">바이브코딩이란?</div>
+        <h2>코드 대신 <em>말로 설명</em>하면 AI가 써 줘요</h2>
+        <p class="lead">예전에는 앱을 만들려면 프로그래밍 언어를 몇 달씩 배워야 했어요. 바이브코딩은 만들고 싶은 것을 평소 말투로 설명하고, AI가 짜 준 코드를 보며 다듬어 가는 방식이에요.</p>
+        <div class="cols3">
+          <div><span class="n">01</span><h3>말하기</h3><p>만들고 싶은 것을 AI에게 문장으로 설명해요.</p></div>
+          <div><span class="n">02</span><h3>AI가 만들기</h3><p>AI가 계획을 세우고 코드를 몇 초 만에 써요.</p></div>
+          <div><span class="n">03</span><h3>확인하기</h3><p>직접 써 보고, 고칠 점이 있으면 다시 말해요.</p></div>
+        </div>
+        <p class="note">오늘 이 순서대로 하나씩 직접 해 볼 거예요.</p>
+      </div>
+    </section>
+
+    <!-- 03 프롬프트란 -->
+    <section class="screen slide" id="s-prompt">
+      <div class="inner">
+        <div class="eyebrow">1 말하기</div>
+        <h2>AI에게 건네는 말, <em>프롬프트</em></h2>
+        <p class="lead">AI에게 부탁하는 문장을 프롬프트라고 해요. 같은 AI라도 프롬프트를 어떻게 쓰느냐에 따라 결과가 완전히 달라져요.</p>
+        <div class="compare">
+          <div class="cbox">
+            <div class="lab">애매한 프롬프트</div>
+            <div class="say">"앱 만들어줘"</div>
+            <div class="res">AI가 무엇을 만들지 마음대로 정해요. 원하는 결과가 나오기 어려워요.</div>
+          </div>
+          <div class="cbox good">
+            <div class="lab">좋은 프롬프트</div>
+            <div class="say">"<span class="seg"><span class="w">우리 반 학생들이</span><i>누가</i></span> 쓸 <span class="seg"><span class="w">할 일 목록</span><i>무엇</i></span> 앱을 만들어줘. <span class="seg"><span class="w">끝낸 일 줄 긋기</span><i>기능</i></span> 기능을 넣고, <span class="seg"><span class="w">밝고 깔끔하게</span><i>느낌</i></span> 꾸며줘."</div>
+            <div class="res">누가 쓰는지, 무엇을 만들지, 어떤 기능이 필요한지, 어떤 느낌인지 알려 주면 AI가 정확하게 만들어요.</div>
+          </div>
+        </div>
+        <p class="note">다음 화면에서 이 네 가지 재료로 나만의 프롬프트를 만들어 봐요.</p>
+      </div>
+    </section>
+
+    <!-- 04 프롬프트 만들기 -->
+    <section class="screen slide" id="s-builder">
+      <div class="inner">
+        <div class="eyebrow">1 말하기 · 직접 해 보기</div>
+        <h2>빈칸을 채워 <em>프롬프트</em>를 완성해요</h2>
+        <div class="psentence" id="psentence"></div>
+        <div class="pstatus" id="pstatus"></div>
+        <div class="pgroups" id="pgroups"></div>
+      </div>
+    </section>
+
+    <!-- 05 AI가 만들기 설명 -->
+    <section class="screen slide" id="s-make">
+      <div class="inner">
+        <div class="eyebrow">2 AI가 만들기</div>
+        <h2>이제 AI가 <em>코드</em>를 써요</h2>
+        <div class="myprompt"><span class="lab">내가 보낸 프롬프트</span><span id="myPrompt"></span></div>
+        <div class="flow">
+          <div><span class="n">01</span>프롬프트 읽기</div>
+          <div><span class="n">02</span>계획 세우기</div>
+          <div><span class="n">03</span>코드 쓰기</div>
+          <div><span class="n">04</span>화면에 띄우기</div>
+        </div>
+        <p class="sub-h">웹앱 코드는 세 부분으로 되어 있어요. 집 짓기와 비슷해요.</p>
+        <div class="cols3">
+          <div><span class="n">HTML</span><h3>뼈대</h3><p>집의 기둥과 벽처럼 제목, 버튼, 입력칸을 세워요.</p></div>
+          <div><span class="n">CSS</span><h3>모양</h3><p>벽지와 가구처럼 색, 크기, 자리를 정해요.</p></div>
+          <div><span class="n">JavaScript</span><h3>동작</h3><p>전기와 수도처럼 누르면 일어나는 일을 만들어요.</p></div>
+        </div>
+        <p class="note">코드를 읽을 줄 몰라도 괜찮아요. 다음 화면에서 AI가 코드를 쓰는 모습을 구경해 보세요.</p>
+      </div>
+    </section>
+
+    <!-- 06, 08 작업 화면 -->
+    <section class="screen work" id="s-work">
+      <section class="pane chat-pane">
+        <div class="pane-head"><span class="title">AI와 대화</span><span class="sp"></span><span id="chatSub">AI가 일하는 과정</span></div>
+        <div class="msgs" id="msgs"></div>
+        <div class="dock" id="dock"></div>
+      </section>
+
+      <section class="pane code-pane">
+        <div class="pane-head">
+          <span class="title">index.html</span><span id="codeMeta">AI가 쓴 코드</span>
+          <span class="sp"></span><button class="skip" id="skip" hidden>빨리 보기</button>
+        </div>
+        <div class="parts" id="parts"><span data-part="html">HTML 뼈대</span><span data-part="css">CSS 모양</span><span data-part="js">JavaScript 동작</span></div>
+        <div class="code-body" id="codeBody"><div id="code"></div></div>
+        <div class="code-intro" id="codeIntro" hidden></div>
+      </section>
+
+      <section class="pane preview-pane">
+        <div class="pane-head"><span class="title">미리보기</span><span class="addr" id="addr"></span></div>
+        <div class="missions" id="missions" hidden>
+          <div class="m-head"><span class="k">3</span><span class="t">확인 미션</span><span class="s">직접 써 보고 눌러서 체크하세요</span></div>
+          <div class="m-list" id="mList"></div>
+          <div class="m-foot"><p class="hint-text" id="hintText" hidden></p></div>
+        </div>
+        <div class="stage" id="stage">
+          <iframe id="frame" title="만들어진 앱" allow="camera; autoplay"></iframe>
+          <div class="empty" id="empty"><div class="frame-mark"></div><div class="big2">여기에 앱이 나타나요</div></div>
+          <div class="building" id="building" hidden><div>AI가 앱을 만들고 있어요</div><div class="track"><div id="bar"></div></div></div>
+          <div class="check-hint" id="checkHint" hidden>앱이 완성됐어요! 직접 눌러 보세요.</div>
+        </div>
+      </section>
+    </section>
+
+    <!-- 07 확인하기 설명 -->
+    <section class="screen slide" id="s-check">
+      <div class="inner">
+        <div class="eyebrow">3 확인하기</div>
+        <h2>써 보고, <em>더 좋게</em> 만들어요</h2>
+        <p class="lead">AI가 만든 앱은 처음부터 완성이 아니에요. 직접 써 보고 "이런 것도 있으면 좋겠다" 싶은 걸 다시 말로 부탁하면서 조금씩 키워 가요. 무엇을 더할지 정하는 건 사람의 몫이에요.</p>
+        <div class="cols3">
+          <div><span class="n">01</span><h3>써 보기</h3><p>이것저것 눌러 보며 앱을 써 봐요.</p></div>
+          <div><span class="n">02</span><h3>더할 것 떠올리기</h3><p>있으면 좋을 기능을 떠올려요.</p></div>
+          <div><span class="n">03</span><h3>다시 말하기</h3><p>떠올린 것을 AI에게 말해요. 그리고 다시 01로 돌아가요.</p></div>
+        </div>
+        <div class="callout">다음 화면에서 내 앱을 직접 써 보고, 더 넣고 싶은 기능을 골라 AI에게 말해 보세요!</div>
+      </div>
+    </section>
+
+    <!-- 09 정리 -->
+    <section class="screen slide" id="s-summary">
+      <div class="inner">
+        <div class="eyebrow">정리</div>
+        <h2>바이브코딩, <em>이것만</em> 기억하세요</h2>
+        <div class="cols3">
+          <div>
+            <span class="n">01</span><h3>구체적으로 말하기</h3>
+            <p>AI는 내 머릿속을 몰라요. 자세히 말할수록 결과가 좋아져요.</p>
+            <p class="ex"><s>"앱 만들어줘"</s><br><span>"우리 반 학생들이 쓸 할 일 목록 앱을 만들어줘"</span></p>
+          </div>
+          <div>
+            <span class="n">02</span><h3>조금씩 나눠서 부탁하기</h3>
+            <p>기본부터 만들고 하나씩 더해요. 오늘 기능을 더한 것처럼요.</p>
+            <p class="ex">만들기 → 기능 더하기 → 모양 다듬기</p>
+          </div>
+          <div>
+            <span class="n">03</span><h3>직접 확인하고 판단하기</h3>
+            <p>AI의 결과가 늘 맞지는 않아요. 직접 써 보고 판단하는 건 사람의 몫이에요.</p>
+            <p class="ex">써 보기 → 더할 것 떠올리기 → 다시 말하기</p>
+          </div>
+        </div>
+        <p class="note">진짜 AI 도구에서도 똑같이 하면 돼요. 코드를 몰라도, 말만 잘하면 시작할 수 있어요.</p>
+      </div>
+    </section>
+
+    <!-- 10 만든 사람 -->
+    <section class="screen slide" id="s-about">
+      <div class="inner about">
+        <div class="eyebrow">만든 사람</div>
+        <h2>지금까지 <em>민프피</em>였어요</h2>
+        <p class="lead">바이브코딩으로 만든 웹게임 구경하세요.</p>
+        <div class="about-grid">
+          <div class="insta">
+            <span class="lab">바이브코딩 연수</span>
+            <span class="big-line">집현전 겨울 온라인 노릿말싸미</span>
+            <span class="hint">오늘 체험한 바이브코딩, 연수에서 더 자세히 들으실 수 있어요.</span>
+          </div>
+          <div class="insta">
+            <span class="lab">인스타그램</span>
+            <a class="handle" href="https://www.instagram.com/minfp.lab/" target="_blank" rel="noopener">@minfp.lab</a>
+            <span class="hint">팔로우하시면 다양한 웹앱을 즐기실 수 있어요.</span>
+          </div>
+        </div>
+        <p class="note">집현전 부스를 찾아주셔서 감사합니다!</p>
+      </div>
+    </section>
+
+    <div class="qr-modal" id="qrModal" hidden>
+      <div class="qr-card" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+        <div class="eyebrow">휴대폰에서 열기</div>
+        <h3 id="qrTitle">카메라로 찍어 보세요</h3>
+        <div class="qr-box" id="qrBox"></div>
+        <p class="qr-url" id="qrUrl"></p>
+        <button class="btn-main" id="qrClose">닫기</button>
+      </div>
+    </div>
+
+    <div class="nav" id="nav">
+      <span class="count" id="count"></span>
+      <button class="btn-sub" id="againBtn" hidden>다른 앱 만들어 보기</button>
+      <button class="btn-sub" id="prevBtn">이전</button>
+      <button class="btn-main" id="nextBtn"></button>
+    </div>
+  </div>
+</div>
+
+<script src="lib/qrcode.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';document.head.append(s);"></script>
+<script>
+/* QR 코드에 담을 주소: 이 체험관을 공개한 주소로 바꿔 주세요 */
+const APP_URL = "https://claude.ai/artifact/9dnhEfJkcMejnEcXupYna5";
+
+/* =========================================================
+   만들어질 앱 재료
+   ========================================================= */
+const THEMES = {
+  clean: { label: "밝고 깔끔하게", bg: "#f6f6f3", card: "#ffffff", ink: "#222222", sub: "#888888", line: "#e2e2dc", point: "#222222", pointInk: "#ffffff", round: "4px" },
+  dark:  { label: "어둡고 차분하게", bg: "#16181d", card: "#1f2229", ink: "#e8e6e1", sub: "#8a8f99", line: "#2e323b", point: "#f2c14e", pointInk: "#16181d", round: "4px" },
+  cute:  { label: "알록달록 귀엽게", bg: "#fff4e6", card: "#ffffff", ink: "#3d2c1e", sub: "#a0806a", line: "#f3d9bf", point: "#ff6b6b", pointInk: "#ffffff", round: "14px" }
+};
+
+const AUDS = [
+  { id: "student", label: "우리 반 학생들이" },
+  { id: "family", label: "우리 가족이" },
+  { id: "me", label: "내가" }
+];
+
+const TITLES = {
+  todo:  { student: "오늘의 숙제", family: "우리 집 할 일", me: "오늘 할 일" },
+  pick:  { student: "오늘의 발표자", family: "오늘의 설거지 당번", me: "오늘 점심 뭐 먹지?" },
+  timer: { student: "모둠 활동 타이머", family: "양치 타이머", me: "집중 타이머" },
+  quiz:  { student: "구구단 퀴즈", family: "속담 퀴즈", me: "영어 단어 퀴즈" },
+  sticker: { student: "우리 반 칭찬 스티커", family: "우리 가족 칭찬 스티커", me: "나의 습관 스티커" },
+  battle: { student: "우리 반 퀴즈 대결", family: "가족 퀴즈 대결", me: "친구랑 퀴즈 대결" },
+  photo: { student: "우리 반 교실네컷", family: "우리 가족 네컷", me: "나의 하루 네컷" }
+};
+
+const PROVERBS = [
+  ["가는 말이 고와야 ___", "오는 말이 곱다", "길이 넓다", "말이 빠르다", "마음이 편하다"],
+  ["티끌 모아 ___", "태산", "바다", "먼지", "보물"],
+  ["원숭이도 ___에서 떨어진다", "나무", "지붕", "구름", "사다리"],
+  ["낮말은 새가 듣고 밤말은 ___가 듣는다", "쥐", "고양이", "부엉이", "개"],
+  ["세 살 버릇 ___까지 간다", "여든", "스물", "백", "쉰"]
+];
+const WORDS = [
+  ["apple의 뜻은?", "사과", "바나나", "포도", "딸기"],
+  ["library의 뜻은?", "도서관", "교실", "병원", "시장"],
+  ["weather의 뜻은?", "날씨", "바람", "계절", "하늘"],
+  ["promise의 뜻은?", "약속", "비밀", "선물", "편지"],
+  ["journey의 뜻은?", "여행", "산책", "모험", "휴가"]
+];
+
+const themeCss = (key) => {
+  const t = THEMES[key];
+  return `  :root {
+    --bg: ${t.bg};
+    --card: ${t.card};
+    --ink: ${t.ink};
+    --sub: ${t.sub};
+    --line: ${t.line};
+    --point: ${t.point};
+    --point-ink: ${t.pointInk};
+    --round: ${t.round};
+  }`;
+};
+
+const baseCss = `  body {
+    margin: 0;
+    padding: 36px 24px;
+    font-family: -apple-system, "Apple SD Gothic Neo", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .wrap { max-width: 440px; margin: 0 auto; }
+  h1 { font-weight: 400; font-size: 28px; margin: 0 0 20px; }
+  button {
+    font: inherit;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: var(--round);
+    background: var(--point);
+    color: var(--point-ink);
+    cursor: pointer;
+  }
+  button:disabled { opacity: 0.5; }
+  input {
+    font: inherit;
+    padding: 12px;
+    background: var(--card);
+    color: inherit;
+    border: 1px solid var(--line);
+    border-radius: var(--round);
+  }`;
+
+const head = (title, c, css) => `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>${title}</title>
+<style>
+${themeCss(c.theme)}
+${baseCss}
+${css}</style>
+</head>
+<body>
+`;
+
+const confettiCss = `  .piece {
+    position: fixed;
+    top: -20px;
+    width: 8px;
+    height: 14px;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); }
+  }
+`;
+const confettiJs = `
+  function celebrate() {
+    const colors = ["#ff6b6b", "#f2c14e", "#2f9e44", "#1c7ed6"];
+    for (let i = 0; i < 50; i++) {
+      const piece = document.createElement("div");
+      piece.className = "piece";
+      piece.style.left = Math.random() * 100 + "vw";
+      piece.style.background = colors[i % colors.length];
+      piece.style.animationDuration = 1.5 + Math.random() * 1.5 + "s";
+      piece.style.animationDelay = Math.random() * 0.3 + "s";
+      document.body.append(piece);
+      setTimeout(() => piece.remove(), 3500);
+    }
+  }
+`;
+
+/* ---------- 할 일 목록 ---------- */
+function todoApp(c) {
+  const f = (k) => c.feats.includes(k);
+  const title = TITLES.todo[c.aud];
+  const items = {
+    student: ["수학 익힘책 24쪽 풀기", "일기 쓰기"],
+    family: ["분리수거 하기", "화분에 물 주기"],
+    me: ["운동 30분", "책 10쪽 읽기"]
+  }[c.aud];
+  const css = `  form { display: flex; gap: 8px; }
+  form input { flex: 1; }
+  ul { list-style: none; padding: 0; margin: 20px 0 0; }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  li span { flex: 1; }
+  li input { width: 18px; height: 18px; padding: 0; accent-color: var(--point); }
+${f("strike") ? `  li.done span { text-decoration: line-through; color: var(--sub); }
+` : ""}${f("count") ? `  .count { margin: -12px 0 20px; color: var(--sub); }
+` : ""}  .del { padding: 4px 8px; background: none; color: var(--sub); }
+`;
+  return head(title, c, css) + `<div class="wrap">
+  <h1>${title}</h1>
+${f("count") ? `  <p class="count" id="count"></p>
+` : ""}  <form id="form">
+    <input id="text" placeholder="할 일을 적어보세요" autocomplete="off">
+    <button>추가</button>
+  </form>
+  <ul id="list"></ul>
+</div>
+<script>
+  const form = document.getElementById("form");
+  const text = document.getElementById("text");
+  const list = document.getElementById("list");${f("count") ? `
+  const count = document.getElementById("count");` : ""}
+
+  let todos = ${f("save") ? `JSON.parse(localStorage.getItem("todos")) || ` : ""}[
+${items.map((t) => `    { text: "${t}", done: false }`).join(",\n")}
+  ];
+${f("save") ? `
+  function save() {
+    localStorage.setItem("todos", JSON.stringify(todos));
+  }
+` : ""}
+  function render() {
+    list.innerHTML = "";
+    todos.forEach((todo, i) => {
+      const li = document.createElement("li");${f("strike") ? `
+      if (todo.done) li.className = "done";` : ""}
+
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = todo.done;
+      check.onchange = () => {
+        todo.done = check.checked;
+        render();
+      };
+
+      const label = document.createElement("span");
+      label.textContent = todo.text;
+
+      const del = document.createElement("button");
+      del.className = "del";
+      del.textContent = "삭제";
+      del.onclick = () => {
+        todos.splice(i, 1);
+        render();
+      };
+
+      li.append(check, label, del);
+      list.append(li);
+    });${f("count") ? `
+
+    const left = todos.filter((t) => !t.done).length;
+    count.textContent = "남은 일 " + left + "개 · 끝낸 일 " + (todos.length - left) + "개";` : ""}${f("save") ? `
+    save();` : ""}
+  }
+
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const value = text.value.trim();${c.fixed ? `
+    if (!value) return;` : ""}
+    todos.push({ text: value, done: false });
+    text.value = "";
+    render();
+  };
+
+  render();
+<\/script>
+</body>
+</html>`;
+}
+
+/* ---------- 제비뽑기 ---------- */
+function pickApp(c) {
+  const f = (k) => c.feats.includes(k);
+  const title = TITLES.pick[c.aud];
+  const itemsCode = {
+    student: `  const items = [];
+  for (let i = 1; i <= 25; i++) items.push(i + "번");`,
+    family: `  const items = ["아빠", "엄마", "나", "동생"];`,
+    me: `  const items = ["김치찌개", "돈까스", "쌀국수", "비빔밥", "짜장면", "초밥"];`
+  }[c.aud];
+  const css = `  .wrap { text-align: center; }${f("confetti") ? `
+  body { overflow-x: hidden; }` : ""}
+  .result {
+    height: 150px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 44px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--round);
+  }
+  .result.rolling { color: var(--sub); }
+  .go { padding: 14px 40px; font-size: 18px; }
+${f("norepeat") ? `  .info { margin: 24px 0 8px; font-size: 14px; color: var(--sub); }
+  .picked { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .picked span { padding: 4px 8px; font-size: 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--round); }
+  .reset { margin-top: 12px; padding: 8px 14px; font-size: 14px; background: none; color: var(--ink); border: 1px solid var(--line); }
+` : ""}${f("custom") ? `  .add { display: flex; gap: 8px; margin: 32px 0 12px; }
+  .add input { flex: 1; }
+  .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .tags span { padding: 6px 10px; font-size: 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--round); cursor: pointer; }
+  .tags span:hover { text-decoration: line-through; color: var(--sub); }
+  .hint { font-size: 13px; color: var(--sub); }
+` : ""}${f("confetti") ? confettiCss : ""}`;
+  return head(title, c, css) + `<div class="wrap">
+  <h1>${title}</h1>
+  <div class="result" id="result">?</div>
+  <button class="go" id="go">뽑기</button>
+${f("norepeat") ? `  <p class="info" id="info"></p>
+  <div class="picked" id="picked"></div>
+  <button class="reset" id="reset">처음부터</button>
+` : ""}${f("custom") ? `  <div class="add">
+    <input id="newItem" placeholder="후보 추가" autocomplete="off">
+    <button id="addBtn">추가</button>
+  </div>
+  <div class="tags" id="tags"></div>
+  <p class="hint">후보를 누르면 빠져요</p>
+` : ""}</div>
+<script>
+${itemsCode}
+  const result = document.getElementById("result");
+  const go = document.getElementById("go");${f("norepeat") ? `
+  const picked = [];` : ""}${c.fixed ? "" : `
+  let timer;
+  let count = 0;`}
+
+  go.onclick = () => {
+    const pool = ${f("norepeat") ? `items.filter((x) => !picked.includes(x))` : `items`};
+    if (pool.length === 0) {
+      result.textContent = "${f("norepeat") ? "다 뽑았어요" : "후보가 없어요"}";
+      return;
+    }${c.fixed ? `
+    go.disabled = true;` : ""}
+    result.className = "result rolling";
+    ${c.fixed ? `let count = 0;
+    const timer = setInterval(() => {` : `count = 0;
+    timer = setInterval(() => {`}
+      result.textContent = pool[Math.floor(Math.random() * pool.length)];
+      count++;
+      if (count === 21) {
+        clearInterval(timer);
+        result.className = "result";${c.fixed ? `
+        go.disabled = false;` : ""}${f("norepeat") ? `
+        picked.push(result.textContent);
+        renderPicked();` : ""}${f("confetti") ? `
+        celebrate();` : ""}
+      }
+    }, 70);
+  };
+${f("norepeat") ? `
+  function renderPicked() {
+    const left = items.filter((x) => !picked.includes(x)).length;
+    document.getElementById("info").textContent = "뽑힌 " + picked.length + "개 · 남은 " + left + "개";
+    document.getElementById("picked").innerHTML = picked.map((x) => "<span>" + x + "</span>").join("");
+  }
+
+  document.getElementById("reset").onclick = () => {
+    picked.length = 0;
+    result.textContent = "?";
+    renderPicked();
+  };
+
+  renderPicked();
+` : ""}${f("custom") ? `
+  const newItem = document.getElementById("newItem");
+
+  function renderTags() {
+    const tags = document.getElementById("tags");
+    tags.innerHTML = "";
+    items.forEach((item, i) => {
+      const tag = document.createElement("span");
+      tag.textContent = item;
+      tag.onclick = () => {
+        items.splice(i, 1);
+        renderTags();
+      };
+      tags.append(tag);
+    });${f("norepeat") ? `
+    renderPicked();` : ""}
+  }
+
+  function addItem() {
+    const value = newItem.value.trim();
+    if (!value) return;
+    items.push(value);
+    newItem.value = "";
+    renderTags();
+  }
+
+  document.getElementById("addBtn").onclick = addItem;
+  newItem.onkeydown = (e) => {
+    if (e.key === "Enter") addItem();
+  };
+
+  renderTags();
+` : ""}${f("confetti") ? confettiJs : ""}<\/script>
+</body>
+</html>`;
+}
+
+/* ---------- 타이머 ---------- */
+function timerApp(c) {
+  const f = (k) => c.feats.includes(k);
+  const title = TITLES.timer[c.aud];
+  const opt = {
+    student: { presets: [10, 60, 180, 300], def: 300 },
+    family: { presets: [10, 60, 120, 180], def: 180 },
+    me: { presets: [10, 300, 900, 1500], def: 1500 }
+  }[c.aud];
+  const css = `  .wrap { text-align: center; }
+  .presets { display: flex; justify-content: center; gap: 6px; margin-bottom: 20px; }
+  .presets button { padding: 8px 12px; font-size: 14px; background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+  .presets button.on { background: var(--point); color: var(--point-ink); border-color: var(--point); }
+  .msg { height: 28px; font-size: 20px; color: var(--point); }
+  .time { margin: 4px 0 24px; font-size: 96px; font-variant-numeric: tabular-nums; letter-spacing: -2px; }
+  .row { display: flex; justify-content: center; gap: 8px; }
+  .row .ghost { background: none; color: var(--ink); border: 1px solid var(--line); }
+${f("bar") ? `  .bar { height: 8px; margin-bottom: 28px; overflow: hidden; background: var(--line); border-radius: var(--round); }
+  .bar div { width: 100%; height: 100%; background: var(--point); transition: width 1s linear; }
+` : ""}${f("flash") ? `  body.end { animation: flash 0.5s 6; }
+  @keyframes flash {
+    50% { background: var(--point); }
+  }
+` : ""}`;
+  return head(title, c, css) + `<div class="wrap">
+  <h1>${title}</h1>
+  <div class="presets" id="presets"></div>
+  <div class="msg" id="msg"></div>
+  <div class="time" id="time"></div>
+${f("bar") ? `  <div class="bar"><div id="bar"></div></div>
+` : ""}  <div class="row">
+    <button id="start">시작</button>
+    <button class="ghost" id="pause">멈춤</button>
+    <button class="ghost" id="reset">다시</button>
+  </div>
+</div>
+<script>
+  const timeEl = document.getElementById("time");
+  const msg = document.getElementById("msg");
+  let total = ${opt.def};
+  let left = total;
+  let timer = null;${f("sound") ? `
+  let audio = null;` : ""}
+
+  function show() {
+    const m = Math.floor(left / 60);
+    const s = left % 60;
+    timeEl.textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");${f("bar") ? `
+    document.getElementById("bar").style.width = (left / total) * 100 + "%";` : ""}
+  }
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+  }
+
+  function finish() {
+    msg.textContent = "시간 끝!";${f("flash") ? `
+    document.body.className = "end";` : ""}${f("sound") ? `
+    for (let i = 0; i < 3; i++) {
+      const osc = audio.createOscillator();
+      osc.frequency.value = 880;
+      osc.connect(audio.destination);
+      osc.start(audio.currentTime + i * 0.4);
+      osc.stop(audio.currentTime + i * 0.4 + 0.2);
+    }` : ""}
+  }
+
+  function clearEnd() {
+    msg.textContent = "";${f("flash") ? `
+    document.body.className = "";` : ""}
+  }
+
+  document.getElementById("start").onclick = () => {${c.fixed ? `
+    if (timer) return;` : ""}
+    if (left <= 0) left = total;
+    clearEnd();${f("sound") ? `
+    if (!audio) audio = new AudioContext();` : ""}
+    timer = setInterval(() => {
+      left--;
+      show();
+      if (left <= 0) {
+        stop();
+        finish();
+      }
+    }, 1000);
+  };
+
+  document.getElementById("pause").onclick = stop;
+
+  document.getElementById("reset").onclick = () => {
+    stop();
+    left = total;
+    clearEnd();
+    show();
+  };
+
+  [${opt.presets.join(", ")}].forEach((sec) => {
+    const btn = document.createElement("button");
+    btn.textContent = sec < 60 ? sec + "초" : sec / 60 + "분";
+    if (sec === total) btn.className = "on";
+    btn.onclick = () => {
+      stop();
+      total = sec;
+      left = total;
+      clearEnd();
+      show();
+      document.querySelectorAll("#presets button").forEach((b) => (b.className = ""));
+      btn.className = "on";
+    };
+    document.getElementById("presets").append(btn);
+  });
+
+  show();
+<\/script>
+</body>
+</html>`;
+}
+
+/* ---------- 퀴즈 ---------- */
+function quizApp(c) {
+  const f = (k) => c.feats.includes(k);
+  const title = TITLES.quiz[c.aud];
+  const qSize = { student: 52, family: 26, me: 40 }[c.aud];
+  const qCode = c.aud === "student"
+    ? `  function makeQuestion() {
+    const a = Math.floor(Math.random() * 8) + 2;
+    const b = Math.floor(Math.random() * 9) + 1;
+    const answer = a * b;
+    const choices = [answer, answer + a, answer - b, answer + 1];
+    return { q: a + " × " + b + " = ?", answer: String(answer), choices: choices.map(String) };
+  }`
+    : `  const bank = [
+${(c.aud === "family" ? PROVERBS : WORDS).map((x) => `    { q: "${x[0]}", answer: "${x[1]}", choices: [${x.slice(1).map((s) => `"${s}"`).join(", ")}] }`).join(",\n")}
+  ];
+  let index = 0;
+
+  function makeQuestion() {
+    const item = bank[index % bank.length];
+    index++;
+    return item;
+  }`;
+  const css = `  .wrap { text-align: center; }${f("cheer") ? `
+  body { overflow-x: hidden; }` : ""}
+  .q { min-height: 64px; margin: 8px 0 24px; font-size: ${qSize}px; line-height: 1.3; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choices button { padding: 16px 10px; font-size: 18px; background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+  .choices button.right { background: #2f9e44; color: #ffffff; border-color: #2f9e44; }
+  .choices button.wrong { background: #e03131; color: #ffffff; border-color: #e03131; }
+  .result { height: 28px; margin-top: 18px; font-size: 18px; }
+${f("score") ? `  .score { margin: -10px 0 12px; color: var(--sub); }
+` : ""}${f("wrong") ? `  .wrong { margin-top: 24px; text-align: left; }
+  .wrong h2 { margin: 0 0 6px; font-size: 15px; font-weight: 400; color: var(--sub); }
+  .wrong ul { margin: 0; padding-left: 20px; line-height: 1.9; }
+` : ""}${f("cheer") ? confettiCss : ""}`;
+  return head(title, c, css) + `<div class="wrap">
+  <h1>${title}</h1>
+${f("score") ? `  <p class="score" id="score">맞힌 문제 0 / 푼 문제 0</p>
+` : ""}  <div class="q" id="q"></div>
+  <div class="choices" id="choices"></div>
+  <div class="result" id="result"></div>
+${f("wrong") ? `  <div class="wrong" id="wrongBox" hidden>
+    <h2>다시 볼 문제</h2>
+    <ul id="wrongList"></ul>
+  </div>
+` : ""}</div>
+<script>
+${qCode}
+
+  const qEl = document.getElementById("q");
+  const choicesEl = document.getElementById("choices");
+  const result = document.getElementById("result");${f("score") ? `
+  let right = 0;
+  let total = 0;` : ""}
+
+  function next() {
+    const item = makeQuestion();
+    qEl.textContent = item.q;
+    result.textContent = "";
+    choicesEl.innerHTML = "";${c.fixed ? `
+    let answered = false;` : ""}
+    const choices = [...item.choices].sort(() => Math.random() - 0.5);
+    choices.forEach((choice) => {
+      const btn = document.createElement("button");
+      btn.textContent = choice;
+      btn.onclick = () => {${c.fixed ? `
+        if (answered) return;
+        answered = true;` : ""}${f("score") ? `
+        total++;` : ""}
+        if (choice === item.answer) {
+          btn.className = "right";
+          result.textContent = "정답이에요!";${f("score") ? `
+          right++;` : ""}${f("cheer") ? `
+          celebrate();` : ""}
+        } else {
+          btn.className = "wrong";
+          result.textContent = "아쉬워요. 정답은 " + item.answer;${f("wrong") ? `
+          const li = document.createElement("li");
+          li.textContent = item.q + " → " + item.answer;
+          document.getElementById("wrongList").append(li);
+          document.getElementById("wrongBox").hidden = false;` : ""}
+        }${f("score") ? `
+        document.getElementById("score").textContent = "맞힌 문제 " + right + " / 푼 문제 " + total;` : ""}
+        setTimeout(next, 1200);
+      };
+      choicesEl.append(btn);
+    });
+  }
+
+  next();
+${f("cheer") ? confettiJs : ""}<\/script>
+</body>
+</html>`;
+}
+
+/* ---------- 칭찬 스티커판 (도전) ---------- */
+function stickerApp(c) {
+  const f = (k) => c.feats.includes(k);
+  const title = TITLES.sticker[c.aud];
+  const people = {
+    student: [["김하늘", 3], ["이도윤", 5], ["박서연", 2], ["최지호", 8], ["정하은", 4], ["강민준", 1]],
+    family: [["아빠", 2], ["엄마", 4], ["나", 8], ["동생", 3]],
+    me: [["물 마시기", 8], ["책 읽기", 2], ["운동하기", 5], ["일찍 자기", 3]]
+  }[c.aud];
+  const css = `  .wrap { max-width: 520px; }${f("goal") ? `
+  body { overflow-x: hidden; }` : ""}
+${f("rank") ? `  .rank { margin: -10px 0 16px; color: var(--sub); }
+` : ""}  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .name { width: 84px; }
+  .dots { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; }
+  .dot { width: 16px; height: 16px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); }
+  .dot.on { background: var(--point); border-color: var(--point); }
+  .num { width: 40px; text-align: right; color: var(--sub); }
+  .row button { padding: 6px 12px; }
+  .row .minus { background: none; color: var(--ink); border: 1px solid var(--line); }
+  .tip { margin-top: 16px; font-size: 14px; color: var(--sub); }
+${f("goal") ? `  .row.goal .name { color: var(--point); }
+  .row.goal .name::after { content: " 달성!"; font-size: 12px; }
+${confettiCss}` : ""}`;
+  return head(title, c, css) + `<div class="wrap">
+  <h1>${title}</h1>
+${f("rank") ? `  <p class="rank" id="rank"></p>
+` : ""}  <div id="board"></div>
+  <p class="tip">목표: 스티커 10개</p>
+</div>
+<script>
+  const GOAL = 10;
+  const board = document.getElementById("board");
+  let people = ${f("save") ? `JSON.parse(localStorage.getItem("stickers")) || ` : ""}[
+${people.map(([n, k]) => `    { name: "${n}", count: ${k} }`).join(",\n")}
+  ];
+
+  function render() {
+    board.innerHTML = "";
+    people.forEach((p) => {
+      const row = document.createElement("div");
+      row.className = "row";${f("goal") ? `
+      if (p.count >= GOAL) row.classList.add("goal");` : ""}
+
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = p.name;
+
+      const dots = document.createElement("div");
+      dots.className = "dots";
+      for (let i = 0; i < GOAL; i++) {
+        const dot = document.createElement("span");
+        dot.className = i < p.count ? "dot on" : "dot";
+        dots.append(dot);
+      }
+
+      const num = document.createElement("div");
+      num.className = "num";
+      num.textContent = p.count + "개";
+
+      const plus = document.createElement("button");
+      plus.textContent = "+";
+      plus.onclick = () => {
+        p.count++;${f("goal") ? `
+        if (p.count === GOAL) celebrate();` : ""}
+        render();
+      };
+
+      const minus = document.createElement("button");
+      minus.className = "minus";
+      minus.textContent = "-";
+      minus.onclick = () => {${c.fixed ? `
+        if (p.count === 0) return;` : ""}
+        p.count--;
+        render();
+      };
+
+      row.append(name, dots, num, plus, minus);
+      board.append(row);
+    });${f("rank") ? `
+
+    const top = [...people].sort((a, b) => b.count - a.count)[0];
+    document.getElementById("rank").textContent = top.count > 0
+      ? "지금 1등: " + top.name + " (" + top.count + "개)"
+      : "아직 스티커가 없어요";` : ""}${f("save") ? `
+    localStorage.setItem("stickers", JSON.stringify(people));` : ""}
+  }
+
+  render();
+${f("goal") ? confettiJs : ""}<\/script>
+</body>
+</html>`;
+}
+
+/* ---------- 퀴즈 대결 (도전) ---------- */
+function battleApp(c) {
+  const f = (k) => c.feats.includes(k);
+  const title = TITLES.battle[c.aud];
+  const [t0, t1] = { student: ["1모둠", "2모둠"], family: ["어른 팀", "아이 팀"], me: ["나", "친구"] }[c.aud];
+  const qs = {
+    student: [["우리나라의 수도는?", "서울"], ["물이 얼면 무엇이 될까요?", "얼음"], ["무지개는 몇 가지 색일까요?", "7가지"], ["1년은 몇 개월일까요?", "12개월"], ["한글을 만든 왕은?", "세종대왕"]],
+    family: [["세상에서 가장 넓은 바다는?", "태평양"], ["배추김치의 주재료 채소는?", "배추"], ["우리나라에서 가장 높은 산은?", "한라산"], ["1년 중 낮이 가장 긴 날은?", "하지"], ["태극기 가운데 무늬의 이름은?", "태극"]],
+    me: [["거미의 다리는 몇 개?", "8개"], ["피아노 건반은 모두 몇 개?", "88개"], ["올림픽 오륜기의 고리는 몇 개?", "5개"], ["바나나는 처음에 무슨 색으로 자랄까?", "초록색"], ["지구에서 가장 가까운 별은?", "태양"]]
+  }[c.aud];
+  const teamHtml = (i, name, key) => `    <div class="team" id="team${i}">
+      <div class="name">${name}</div>
+      <div class="score" id="score${i}">0</div>
+      <button data-team="${i}">+1점</button>${f("buzzer") ? `
+      <button class="ghost" data-buzz="${i}">부저 (${key} 키)</button>` : ""}
+    </div>`;
+  const css = `  .wrap { max-width: 520px; text-align: center; }${f("winner") ? `
+  body { overflow-x: hidden; }` : ""}
+  .board { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .team { padding: 16px 10px; background: var(--card); border: 1px solid var(--line); border-radius: var(--round); }
+  .team .name { font-size: 15px; color: var(--sub); }
+  .team .score { margin: 4px 0 10px; font-size: 48px; }
+  .team button { padding: 8px 12px; font-size: 14px; }
+  .ghost { background: none; color: var(--ink); border: 1px solid var(--line); }
+${f("buzzer") ? `  .team.buzzed { border-color: var(--point); box-shadow: 0 0 0 3px var(--point); }
+` : ""}  .card { padding: 24px 20px; background: var(--card); border: 1px solid var(--line); border-radius: var(--round); }
+  .num { font-size: 13px; color: var(--sub); }
+  .question { min-height: 68px; margin: 10px 0 12px; font-size: 26px; line-height: 1.35; }
+  .answer { height: 28px; font-size: 20px; color: var(--point); }
+${f("timer") ? `  .time { margin-top: 6px; font-size: 15px; color: var(--sub); }
+  .time.urgent { color: #e03131; }
+` : ""}  .row { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+${f("winner") ? `  .winner { margin-top: 18px; font-size: 28px; color: var(--point); }
+${confettiCss}` : ""}`;
+  return head(title, c, css) + `<div class="wrap">
+  <h1>${title}</h1>
+  <div class="board">
+${teamHtml(0, t0, "A")}
+${teamHtml(1, t1, "L")}
+  </div>
+  <div class="card">
+    <div class="num" id="num"></div>
+    <div class="question" id="question"></div>
+    <div class="answer" id="answer"></div>${f("timer") ? `
+    <div class="time" id="time"></div>` : ""}
+    <div class="row">
+      <button class="ghost" id="reveal">정답 보기</button>
+      <button id="next">다음 문제</button>${f("winner") ? `
+      <button class="ghost" id="result">결과 발표</button>` : ""}
+    </div>
+  </div>${f("winner") ? `
+  <div class="winner" id="winner"></div>` : ""}
+</div>
+<script>
+  const questions = [
+${qs.map(([q, a]) => `    { q: "${q}", a: "${a}" }`).join(",\n")}
+  ];
+  const scores = [0, 0];
+  let index = 0;${f("timer") ? `
+  let timer = null;
+  let left = 10;` : ""}${f("buzzer") ? `
+  let buzzed = null;` : ""}
+
+  function show() {${c.fixed ? `
+    if (index >= questions.length) {
+      finish();
+      return;
+    }` : ""}
+    document.getElementById("num").textContent = (index + 1) + "번 문제 / " + questions.length;
+    const item = questions[index];
+    document.getElementById("question").textContent = item.q;
+    document.getElementById("answer").textContent = "";${f("buzzer") ? `
+    buzzed = null;
+    document.querySelectorAll(".team").forEach((t) => t.classList.remove("buzzed"));` : ""}${f("timer") ? `
+    startTimer();` : ""}
+  }
+${c.fixed ? `
+  function finish() {${f("timer") ? `
+    clearInterval(timer);
+    document.getElementById("time").textContent = "";` : ""}
+    document.getElementById("num").textContent = "끝";
+    document.getElementById("question").textContent = "모든 문제를 다 풀었어요!";
+    document.getElementById("answer").textContent = "";
+    document.getElementById("next").disabled = true;
+  }
+` : ""}${f("timer") ? `
+  function startTimer() {
+    clearInterval(timer);
+    left = 10;
+    const time = document.getElementById("time");
+    time.className = "time";
+    time.textContent = "남은 시간 10초";
+    timer = setInterval(() => {
+      left--;
+      time.textContent = left > 0 ? "남은 시간 " + left + "초" : "시간 끝!";
+      if (left <= 3) time.className = "time urgent";
+      if (left <= 0) clearInterval(timer);
+    }, 1000);
+  }
+` : ""}
+  document.querySelectorAll("[data-team]").forEach((btn) => {
+    btn.onclick = () => {
+      const t = Number(btn.dataset.team);
+      scores[t]++;
+      document.getElementById("score" + t).textContent = scores[t];
+    };
+  });
+
+  document.getElementById("reveal").onclick = () => {
+    if (!questions[index]) return;${f("timer") ? `
+    clearInterval(timer);` : ""}
+    document.getElementById("answer").textContent = "정답: " + questions[index].a;
+  };
+
+  document.getElementById("next").onclick = () => {
+    index++;
+    show();
+  };
+${f("buzzer") ? `
+  function buzz(t) {
+    if (buzzed !== null) return;
+    buzzed = t;
+    document.getElementById("team" + t).classList.add("buzzed");${f("timer") ? `
+    clearInterval(timer);` : ""}
+  }
+
+  document.querySelectorAll("[data-buzz]").forEach((btn) => {
+    btn.onclick = () => buzz(Number(btn.dataset.buzz));
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "a" || e.key === "A") buzz(0);
+    if (e.key === "l" || e.key === "L") buzz(1);
+  });
+` : ""}${f("winner") ? `
+  document.getElementById("result").onclick = () => {
+    const text = scores[0] === scores[1]
+      ? "비겼어요! 둘 다 최고!"
+      : (scores[0] > scores[1] ? "${t0}" : "${t1}") + " 우승!";
+    document.getElementById("winner").textContent = text;
+    celebrate();
+  };
+` : ""}
+  show();
+${f("winner") ? confettiJs : ""}<\/script>
+</body>
+</html>`;
+}
+
+/* ---------- 네컷 사진 (도전) ---------- */
+function photoApp(c) {
+  const f = (k) => c.feats.includes(k);
+  const title = TITLES.photo[c.aud];
+  const caption = { student: "우리 반 최고!", family: "사랑해 우리 가족", me: "오늘도 수고했어" }[c.aud];
+  const h = f("caption") ? 940 : 880;
+  const css = `  .wrap { max-width: 560px; text-align: center; }
+  .booth { display: grid; grid-template-columns: 1fr 140px; gap: 16px; align-items: start; }
+  .stage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #000000; border-radius: var(--round); }
+  video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .info { margin: 12px 0; font-size: 14px; color: var(--sub); }
+  canvas { width: 100%; border-radius: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12); }
+${f("countdown") ? `  .count {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 96px;
+    color: #ffffff;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+  }
+` : ""}${f("save") ? `  .save { width: 100%; margin-top: 8px; padding: 8px; font-size: 14px; background: none; color: var(--ink); border: 1px solid var(--line); }
+` : ""}`;
+  return head(title, c, css) + `<div class="wrap">
+  <h1>${title}</h1>
+  <div class="booth">
+    <div>
+      <div class="stage">
+        <video id="video" autoplay playsinline muted></video>${f("countdown") ? `
+        <div class="count" id="count"></div>` : ""}
+      </div>
+      <p class="info" id="info">찍기를 누르면 네 장을 찍어요</p>
+      <button id="shoot">찍기</button>
+    </div>
+    <div>
+      <canvas id="strip" width="300" height="${h}"></canvas>${f("save") ? `
+      <button class="save" id="save">사진으로 저장</button>` : ""}
+    </div>
+  </div>
+</div>
+<script>
+  const video = document.getElementById("video");
+  const strip = document.getElementById("strip");
+  const ctx = strip.getContext("2d");
+  const info = document.getElementById("info");
+  const shootBtn = document.getElementById("shoot");
+  const style = getComputedStyle(document.documentElement);
+  const point = style.getPropertyValue("--point").trim();
+  const pointInk = style.getPropertyValue("--point-ink").trim();
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  let shot = 0;
+  let camera = false;
+
+  function startCamera() {
+    if (!navigator.mediaDevices) return noCamera();
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then((stream) => {
+        video.srcObject = stream;
+        camera = true;
+      })
+      .catch(noCamera);
+  }
+
+  function noCamera() {
+    info.textContent = "카메라를 쓸 수 없어서 그림으로 대신 찍어요";
+  }
+
+  function drawFrame() {
+    ctx.fillStyle = point;
+    ctx.fillRect(0, 0, strip.width, strip.height);
+    ctx.fillStyle = "#ffffff";
+    for (let i = 0; i < 4; i++) ctx.fillRect(20, 20 + i * 210, 260, 195);
+    ctx.fillStyle = pointInk;
+    ctx.textAlign = "center";${f("caption") ? `
+    ctx.font = "24px sans-serif";
+    ctx.fillText("${caption}", 150, 886);
+    ctx.font = "15px sans-serif";
+    ctx.fillText(new Date().toLocaleDateString("ko-KR"), 150, 916);` : `
+    ctx.font = "18px sans-serif";
+    ctx.fillText("${title}", 150, 868);`}
+  }
+
+  function capture() {
+    const x = 20;
+    const y = 20 + shot * 210;
+    if (camera) {
+      ctx.save();
+      ctx.translate(x + 260, y);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, 260, 195);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = ["#ffd8a8", "#b2f2bb", "#a5d8ff", "#eebefa"][shot % 4];
+      ctx.fillRect(x, y, 260, 195);
+      ctx.fillStyle = "#555555";
+      ctx.font = "20px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText((shot + 1) + "번째 사진", x + 130, y + 105);
+    }
+    shot++;
+  }
+${f("countdown") ? `
+  async function countDown() {
+    const count = document.getElementById("count");
+    for (let n = 3; n > 0; n--) {
+      count.textContent = n;
+      await wait(700);
+    }
+    count.textContent = "";
+  }
+` : ""}
+  shootBtn.onclick = async () => {${c.fixed ? `
+    shot = 0;
+    drawFrame();` : ""}
+    shootBtn.disabled = true;
+    for (let i = 0; i < 4; i++) {
+      info.textContent = (shot + 1) + "번째 사진 찍는 중";
+      ${f("countdown") ? "await countDown();" : "await wait(1000);"}
+      capture();
+    }
+    info.textContent = "다 찍었어요!";
+    shootBtn.disabled = false;
+  };
+${f("save") ? `
+  document.getElementById("save").onclick = () => {
+    const link = document.createElement("a");
+    link.download = "${title}.png";
+    link.href = strip.toDataURL("image/png");
+    link.click();
+  };
+` : ""}
+  drawFrame();
+  startCamera();
+<\/script>
+</body>
+</html>`;
+}
+
+const TYPES = {
+  todo: {
+    label: "할 일 목록", build: todoApp,
+    feats: [{ id: "strike", label: "끝낸 일 줄 긋기" }, { id: "count", label: "남은 개수 보기" }, { id: "save", label: "새로고침해도 저장" }],
+    missions: ["할 일을 하나 적고 추가해 보기", "체크 표시를 눌러 보기", "할 일을 하나 지워 보기"]
+  },
+  pick: {
+    label: "제비뽑기", build: pickApp,
+    feats: [{ id: "norepeat", label: "뽑힌 건 다시 안 나오기" }, { id: "confetti", label: "뽑을 때 꽃가루 효과" }, { id: "custom", label: "후보 직접 추가하기" }],
+    missions: ["뽑기 버튼을 눌러 보기", "몇 번 더 뽑아 보기", "누가 뽑혔는지 확인해 보기"]
+  },
+  timer: {
+    label: "타이머", build: timerApp,
+    feats: [{ id: "sound", label: "끝나면 소리 알림" }, { id: "flash", label: "끝나면 화면 깜빡임" }, { id: "bar", label: "남은 시간 막대" }],
+    missions: ["10초를 고르고 시작해 보기", "멈춤과 다시를 눌러 보기", "10초가 끝날 때까지 기다려 보기"]
+  },
+  quiz: {
+    label: "퀴즈", build: quizApp,
+    feats: [{ id: "score", label: "점수 세기" }, { id: "wrong", label: "틀린 문제 모아 보기" }, { id: "cheer", label: "맞히면 축하 효과" }],
+    missions: ["문제를 하나 풀어 보기", "일부러 틀려 보기", "몇 문제 더 풀어 보기"]
+  },
+  sticker: {
+    label: "칭찬 스티커판", build: stickerApp, hard: true,
+    feats: [{ id: "goal", label: "10개 모으면 축하" }, { id: "rank", label: "지금 1등 보기" }, { id: "save", label: "새로고침해도 저장" }],
+    missions: ["+를 눌러 스티커 붙여 보기", "-를 눌러 스티커 빼 보기", "한 명을 10개까지 채워 보기"]
+  },
+  battle: {
+    label: "퀴즈 대결", build: battleApp, hard: true,
+    feats: [{ id: "buzzer", label: "먼저 누르기 부저" }, { id: "timer", label: "문제마다 10초 제한" }, { id: "winner", label: "결과 발표와 축하 효과" }],
+    missions: ["팀 점수를 올려 보기", "정답 보기를 눌러 보기", "다음 문제로 넘어가 보기"]
+  },
+  photo: {
+    label: "네컷 사진", build: photoApp, hard: true,
+    feats: [{ id: "countdown", label: "3초 카운트다운" }, { id: "caption", label: "날짜와 문구 넣기" }, { id: "save", label: "사진으로 저장" }],
+    missions: ["찍기를 눌러 네 장 찍어 보기", "완성된 네컷 사진 확인해 보기", "한 번 더 찍어 보기"]
+  }
+};
+
+/* =========================================================
+   화면 넘기기
+   ========================================================= */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const pad = (n) => String(n).padStart(2, "0");
+
+const els = {
+  chapters: [...document.querySelectorAll(".chapter")],
+  nav: $("#nav"), count: $("#count"), prevBtn: $("#prevBtn"), nextBtn: $("#nextBtn"), againBtn: $("#againBtn"),
+  psentence: $("#psentence"), pstatus: $("#pstatus"), pgroups: $("#pgroups"), myPrompt: $("#myPrompt"),
+  msgs: $("#msgs"), dock: $("#dock"), chatSub: $("#chatSub"),
+  code: $("#code"), codeBody: $("#codeBody"), codeMeta: $("#codeMeta"), codeIntro: $("#codeIntro"),
+  parts: [...document.querySelectorAll("#parts span")], skip: $("#skip"),
+  frame: $("#frame"), stage: $("#stage"), empty: $("#empty"), building: $("#building"), bar: $("#bar"),
+  addr: $("#addr"), checkHint: $("#checkHint"),
+  missions: $("#missions"), mList: $("#mList"), hintText: $("#hintText"),
+  fsBtn: $("#fsBtn")
+};
+
+const SCREENS = [
+  { el: "s-cover", ch: 0, next: "시작하기" },
+  { el: "s-what", ch: 0 },
+  { el: "s-prompt", ch: 1, next: "직접 만들어 보기" },
+  { el: "s-builder", ch: 1, next: "AI에게 보내기", ready: () => promptReady(), enter: () => renderBuilder() },
+  { el: "s-make", ch: 2, next: "AI가 코드 쓰는 모습 보기", enter: () => { els.myPrompt.textContent = promptText(); }, onNext: () => startBuild() },
+  { el: "s-work", ch: 2, work: true, enter: () => setWorkMode("build") },
+  { el: "s-check", ch: 3, next: "확인하러 가기" },
+  { el: "s-work", ch: 3, work: true, enter: () => setWorkMode("check") },
+  { el: "s-summary", ch: 4, next: "만든 사람" },
+  { el: "s-about", ch: 4, next: "처음으로", onNext: () => goHome() }
+];
+
+let cur = 0;
+let busy = false;
+let skip = false;
+let runId = 0;
+
+function go(i) {
+  if (busy) return;
+  cur = i;
+  const sc = SCREENS[i];
+  document.querySelectorAll(".screen").forEach((el) => el.classList.toggle("on", el.id === sc.el));
+  els.chapters.forEach((el, k) => el.classList.toggle("on", k === sc.ch));
+  els.nav.hidden = !!sc.work;
+  if (sc.enter) sc.enter();
+  updateNav();
+  document.getElementById(sc.el).scrollTop = 0;
+}
+function updateNav() {
+  const sc = SCREENS[cur];
+  els.prevBtn.hidden = cur === 0;
+  els.againBtn.hidden = sc.el !== "s-summary" && sc.el !== "s-about";
+  els.nextBtn.innerHTML = esc(sc.next || "다음") + ' <span aria-hidden="true">→</span>';
+  els.nextBtn.disabled = sc.ready ? !sc.ready() : false;
+  els.count.textContent = pad(cur + 1) + " / " + pad(SCREENS.length);
+}
+els.nextBtn.onclick = () => {
+  const sc = SCREENS[cur];
+  if (sc.ready && !sc.ready()) return;
+  if (sc.onNext) sc.onNext();
+  else go(cur + 1);
+};
+els.prevBtn.onclick = () => go(Math.max(0, cur - 1));
+els.againBtn.onclick = () => { resetPrompt(); go(3); };
+
+/* =========================================================
+   1 말하기: 프롬프트 만들기
+   ========================================================= */
+const P = { aud: null, type: null, feats: [], theme: null };
+const promptReady = () => P.aud && P.type && P.feats.length > 0 && P.theme;
+const audLabel = (id) => AUDS.find((a) => a.id === id).label;
+const featLabel = (type, id) => TYPES[type].feats.find((x) => x.id === id).label;
+// 고른 기능들을 앱에 정해진 순서대로 이어 붙이기
+const featList = (type, ids) => TYPES[type].feats.filter((x) => ids.includes(x.id)).map((x) => x.label).join(", ");
+
+function promptText() {
+  if (!promptReady()) return "";
+  return `${audLabel(P.aud)} 쓸 ${TYPES[P.type].label} 앱을 만들어줘. ${featList(P.type, P.feats)} 기능을 넣고, ${THEMES[P.theme].label} 꾸며줘.`;
+}
+function resetPrompt() { P.aud = P.type = P.theme = null; P.feats = []; }
+
+function renderBuilder() {
+  const slot = (label, text) =>
+    `<span class="slot${text ? " filled" : ""}"><span class="w">${text ? esc(text) : "&nbsp;"}</span><i>${label}</i></span>`;
+  const t = P.type ? TYPES[P.type] : null;
+  els.psentence.innerHTML =
+    `"${slot("누가", P.aud && audLabel(P.aud))} 쓸 ${slot("무엇", t && t.label)} 앱을 만들어줘. ` +
+    `${slot("기능", P.feats.length && featList(P.type, P.feats))} 기능을 넣고, ${slot("느낌", P.theme && THEMES[P.theme].label)} 꾸며줘."`;
+
+  const filled = [P.aud, P.type, P.feats.length, P.theme].filter(Boolean).length;
+  els.pstatus.className = "pstatus" + (filled === 4 ? " done" : "");
+  els.pstatus.textContent = filled === 4
+    ? "프롬프트 완성! 오른쪽 아래 'AI에게 보내기'를 눌러요."
+    : `아래에서 단어를 골라 빈칸을 채워 주세요. (4칸 중 ${filled}칸)`;
+
+  const groups = [
+    { key: "aud", k: "누가", q: "누가 쓰나요?", opts: AUDS.map((a) => [a.id, a.label]) },
+    { key: "type", k: "무엇", q: "어떤 앱인가요?", opts: Object.entries(TYPES).map(([id, x]) => [id, x.label, x.hard]) },
+    { key: "feats", k: "기능", q: "어떤 기능을 넣을까요?", note: "여러 개 골라도 돼요", multi: true, opts: t ? t.feats.map((x) => [x.id, x.label]) : null },
+    { key: "theme", k: "느낌", q: "어떤 느낌으로 꾸밀까요?", opts: Object.entries(THEMES).map(([id, x]) => [id, x.label]) }
+  ];
+  els.pgroups.innerHTML = "";
+  groups.forEach((g) => {
+    const box = document.createElement("div");
+    box.className = "pgroup" + (g.key === "type" ? " grid2" : "");
+    box.innerHTML = `<h3><span class="k">${g.k}</span>${g.q}${g.note ? `<span class="pnote">${g.note}</span>` : ""}</h3>`;
+    if (!g.opts) {
+      box.insertAdjacentHTML("beforeend", '<div class="wait">먼저 어떤 앱인지 골라 주세요. 앱마다 넣을 수 있는 기능이 달라요.</div>');
+    } else {
+      g.opts.forEach(([v, label, hard]) => {
+        const b = document.createElement("button");
+        const on = g.multi ? P.feats.includes(v) : P[g.key] === v;
+        b.className = "opt" + (g.multi ? " multi" : "") + (on ? " on" : "");
+        b.textContent = label;
+        if (hard) b.insertAdjacentHTML("beforeend", '<span class="lv">도전</span>');
+        b.onclick = () => {
+          if (g.multi) {
+            P.feats = on ? P.feats.filter((x) => x !== v) : [...P.feats, v];
+            renderBuilder();
+            updateNav();
+            return;
+          }
+          if (g.key === "type" && P.type !== v) P.feats = [];
+          P[g.key] = v;
+          renderBuilder();
+          updateNav();
+        };
+        box.append(b);
+      });
+    }
+    els.pgroups.append(box);
+  });
+}
+
+/* =========================================================
+   2 AI가 만들기 + 3 확인하기: 작업 화면
+   ========================================================= */
+let cfg = null;
+let prevCode = "";
+let built = false;
+let lastPrompt = "";
+let missionDone = [false, false, false];
+const R2 = { feats: [], theme: null };
+
+const wait = (ms) => new Promise((r) => setTimeout(r, skip ? Math.min(ms, 80) : ms));
+const scrollMsgs = () => { els.msgs.scrollTop = els.msgs.scrollHeight; };
+
+function startBuild() {
+  const text = promptText();
+  if (built && text === lastPrompt) return go(5);
+  lastPrompt = text;
+  cfg = { type: P.type, aud: P.aud, feats: [...P.feats], theme: P.theme, fixed: true };
+  resetWork();
+  go(5);
+  run(text, false, []);
+}
+
+function resetWork() {
+  runId++;
+  busy = false;
+  prevCode = "";
+  built = false;
+  missionDone = [false, false, false];
+  R2.feats = []; R2.theme = null;
+  try { localStorage.removeItem("todos"); localStorage.removeItem("stickers"); } catch (e) {}
+  els.msgs.innerHTML = "";
+  els.code.innerHTML = '<div class="code-empty">AI가 쓴 코드가 여기에 한 줄씩 나타나요.<br>코드를 읽을 줄 몰라도 괜찮아요.</div>';
+  els.codeMeta.textContent = "AI가 쓴 코드";
+  els.parts.forEach((p) => p.classList.remove("on"));
+  els.codeIntro.hidden = true;
+  els.skip.hidden = true;
+  els.frame.removeAttribute("srcdoc");
+  els.empty.hidden = false;
+  els.building.hidden = true;
+  els.checkHint.hidden = true;
+  els.addr.textContent = "아직 만든 앱이 없어요";
+}
+
+function setWorkMode(mode) {
+  els.missions.hidden = mode !== "check" || !built;
+  els.chatSub.textContent = mode === "check" ? "다시 말해서 더 좋게 만들기" : "AI가 일하는 과정";
+  if (mode === "check") { els.checkHint.hidden = true; renderMissions(); }
+  renderDock();
+}
+
+/* --- 대화 --- */
+function addUser(text) {
+  const m = document.createElement("div");
+  m.className = "msg user appear";
+  m.innerHTML = '<div class="who">나</div><div class="bubble"></div>';
+  m.querySelector(".bubble").textContent = text;
+  els.msgs.append(m);
+  scrollMsgs();
+}
+function addAI() {
+  const m = document.createElement("div");
+  m.className = "msg ai appear";
+  m.innerHTML = '<div class="who">AI</div><ol class="steps"></ol><div class="body"></div>';
+  els.msgs.append(m);
+  scrollMsgs();
+  return m;
+}
+function addStep(m, text) {
+  const li = document.createElement("li");
+  li.className = "run appear";
+  li.textContent = text;
+  m.querySelector(".steps").append(li);
+  scrollMsgs();
+  return li;
+}
+function finishStep(li, text) { li.className = "done"; li.textContent = text; }
+
+/* --- 코드 표시 --- */
+function hl(line) {
+  const re = /("[^"]*")|(<\/?[a-zA-Z][\w-]*)|\b(const|let|function|return|if|else|new|null|true|false)\b/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(line))) {
+    out += esc(line.slice(last, m.index));
+    const cls = m[1] ? "t-str" : m[2] ? "t-tag" : "t-kw";
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(line.slice(last));
+}
+const lineHtml = (no, text, add, caret) =>
+  `<div class="ln${add ? " add" : ""}"><span class="no">${no}</span><span class="tx">${hl(text)}${caret ? '<span class="caret"></span>' : ""}</span></div>`;
+
+function renderCode(text, added, caret) {
+  const lines = text.split("\n");
+  els.code.innerHTML = lines.map((l, i) => lineHtml(i + 1, l, added.has(i), caret && i === lines.length - 1)).join("");
+}
+// 고칠 때: 안 바뀐 줄은 그대로 두고, 바뀐 줄만 한 글자씩 끼워 넣기
+function renderEdit(lines, added, n) {
+  let left = n, no = 0, out = "", curLine = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (!added.has(i)) { out += lineHtml(++no, lines[i], false, false); continue; }
+    if (left <= 0) continue;
+    const take = Math.min(lines[i].length, left);
+    left -= lines[i].length + 1;
+    const typing = left < 0;
+    if (typing) curLine = i;
+    out += lineHtml(++no, lines[i].slice(0, take), true, typing);
+  }
+  els.code.innerHTML = out;
+  return curLine;
+}
+function diffAdded(a, b) {
+  const added = new Set();
+  if (!a) return added;
+  const A = a.split("\n"), B = b.split("\n"), n = A.length, m = B.length;
+  const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--)
+      dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (A[i] === B[j]) { i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+    else added.add(j++);
+  }
+  while (j < m) added.add(j++);
+  return added;
+}
+
+const PART_TEXT = {
+  html: "HTML로 화면 뼈대를 세우는 중",
+  css: "CSS로 색과 모양을 꾸미는 중",
+  js: "JavaScript로 동작을 만드는 중"
+};
+function partAt(code, pos) {
+  const s1 = code.indexOf("<style>"), s2 = code.indexOf("</style>");
+  const j1 = code.indexOf("<script>"), j2 = code.lastIndexOf("</scr" + "ipt>");
+  if (pos > s1 && pos < s2) return "css";
+  if (pos > j1 && pos < j2) return "js";
+  return "html";
+}
+function setPart(p) { els.parts.forEach((el) => el.classList.toggle("on", el.dataset.part === p)); }
+
+function codeIntro(isEdit, alive) {
+  els.codeIntro.innerHTML = isEdit
+    ? `<h3>AI가 코드를 고쳐요</h3>
+       <p>처음부터 다시 쓰지 않고, 필요한 곳만 찾아서 바꿔요. 새로 들어가는 줄은 주황색으로 표시돼요.</p>
+       <div class="track"><div id="introBar"></div></div>`
+    : `<h3>지금부터 AI가 코드를 써요</h3>
+       <p>프롬프트를 바탕으로 세 가지 코드를 차례로 써요. 지금 어느 부분을 쓰는지 위쪽 표시에 불이 들어와요.</p>
+       <ol>
+         <li><b>HTML 뼈대</b>제목, 버튼, 입력칸 같은 화면 구성</li>
+         <li><b>CSS 모양</b>색, 크기, 자리 같은 꾸미기</li>
+         <li><b>JavaScript</b>누르면 일어나는 동작</li>
+       </ol>
+       <div class="track"><div id="introBar"></div></div>`;
+  els.codeIntro.hidden = false;
+  const dur = isEdit ? 3000 : 5000;
+  const t0 = performance.now();
+  return new Promise((done) => {
+    const tick = (now) => {
+      if (!alive()) return done();
+      const p = skip ? 1 : Math.min(1, (now - t0) / dur);
+      const bar = document.getElementById("introBar");
+      if (bar) bar.style.width = p * 100 + "%";
+      if (p < 1) requestAnimationFrame(tick);
+      else { els.codeIntro.hidden = true; done(); }
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+function stream(code, added, isEdit, li, alive) {
+  return new Promise((done) => {
+    const lines = code.split("\n");
+    const starts = [];
+    lines.reduce((pos, l, i) => { starts[i] = pos; return pos + l.length + 1; }, 0);
+    let total, dur;
+    if (isEdit) {
+      total = [...added].reduce((s, i) => s + lines[i].length + 1, 0);
+      dur = Math.min(15000, Math.max(4000, total * 45));
+    } else {
+      total = code.length;
+      dur = 23000;
+    }
+    const t0 = performance.now();
+    let lastPart = "";
+    els.skip.hidden = false;
+    const tick = (now) => {
+      if (!alive()) return done();
+      const p = skip ? 1 : Math.min(1, (now - t0) / dur);
+      const n = Math.floor(total * p);
+      if (p < 1) {
+        let part;
+        if (isEdit) {
+          const lineIdx = renderEdit(lines, added, n);
+          const caret = els.code.querySelector(".caret");
+          if (caret) els.codeBody.scrollTop = caret.parentNode.parentNode.offsetTop - els.codeBody.clientHeight / 2;
+          part = lineIdx >= 0 ? partAt(code, starts[lineIdx]) : lastPart || "html";
+        } else {
+          const shown = code.slice(0, n);
+          renderCode(shown, added, true);
+          els.codeBody.scrollTop = els.codeBody.scrollHeight;
+          els.codeMeta.textContent = `쓰는 중 · ${shown.split("\n").length}줄`;
+          part = partAt(code, n);
+        }
+        if (part !== lastPart) {
+          lastPart = part;
+          setPart(part);
+          li.textContent = (isEdit ? "코드 고치는 중 · " : "코드 쓰는 중 · ") + PART_TEXT[part];
+        }
+        els.bar.style.width = p * 100 + "%";
+        requestAnimationFrame(tick);
+      } else {
+        renderCode(code, added, false);
+        els.codeMeta.textContent = `${lines.length}줄`;
+        els.bar.style.width = "100%";
+        els.skip.hidden = true;
+        setPart("");
+        const first = els.code.querySelector(".ln.add");
+        if (first) els.codeBody.scrollTop = first.offsetTop - 80;
+        done();
+      }
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+/* --- 만들기 실행 --- */
+async function run(text, isEdit, changes) {
+  const id = ++runId;
+  const alive = () => id === runId;
+  busy = true;
+  skip = false;
+  renderDock();
+  els.checkHint.hidden = true;
+
+  addUser(text);
+  const t0 = performance.now();
+  const m = addAI();
+  const t = TYPES[cfg.type];
+  const title = TITLES[cfg.type][cfg.aud];
+
+  let li = addStep(m, "프롬프트를 읽고 있어요");
+  await wait(1600); if (!alive()) return;
+  finishStep(li, "프롬프트를 읽었어요");
+
+  li = addStep(m, isEdit ? "지금 코드에서 바꿀 곳을 찾는 중" : "어떤 화면이 필요할지 계획을 세우는 중");
+  await wait(2000); if (!alive()) return;
+  finishStep(li, "계획: " + (isEdit
+    ? changes.map((c) => c.plan).join(", ")
+    : `제목 '${title}', ${featList(cfg.type, cfg.feats)}, ${THEMES[cfg.theme].label}`));
+
+  li = addStep(m, isEdit ? "코드 고칠 준비 중" : "코드 쓸 준비 중");
+  const code = t.build(cfg);
+  const added = diffAdded(prevCode, code);
+  els.addr.textContent = "내-앱/" + title + ".html";
+  els.bar.style.width = "0";
+  els.building.hidden = false;
+  els.empty.hidden = true;
+  await codeIntro(isEdit, alive); if (!alive()) return;
+  await stream(code, added, isEdit, li, alive); if (!alive()) return;
+  const lines = code.split("\n").length;
+  finishStep(li, isEdit ? `코드 ${added.size}줄을 고쳤어요` : `코드 ${lines}줄을 썼어요`);
+
+  li = addStep(m, "미리보기에 띄우는 중");
+  await wait(1000); if (!alive()) return;
+  els.frame.srcdoc = code;
+  els.building.hidden = true;
+  els.stage.classList.remove("flash");
+  void els.stage.offsetWidth;
+  els.stage.classList.add("flash");
+  finishStep(li, "미리보기에 띄웠어요");
+
+  const secs = ((performance.now() - t0) / 1000).toFixed(1);
+  const reply = isEdit
+    ? changes.map((c) => c.reply).join(" ") + " 오른쪽에서 다시 확인해 보세요."
+    : `'${title}' 앱을 만들었어요. ${featList(cfg.type, cfg.feats)} 기능도 넣었어요. 오른쪽에서 직접 눌러 보세요.`;
+  m.querySelector(".body").innerHTML =
+    `<p class="appear">${esc(reply)}</p>` +
+    `<div class="stat appear">${lines}줄짜리 코드 · ${secs}초 걸림${isEdit ? ` · ${added.size}줄 바뀜` : ""}</div>`;
+  scrollMsgs();
+
+  prevCode = code;
+  built = true;
+  busy = false;
+  if (isEdit) missionDone = [false, false, false];
+  if (cur === 7) { els.missions.hidden = false; renderMissions(); }
+  else els.checkHint.hidden = false;
+  renderDock();
+}
+
+/* --- 확인 미션: 직접 써 보기 --- */
+function renderMissions() {
+  if (!cfg) return;
+  const t = TYPES[cfg.type];
+  els.mList.innerHTML = "";
+  t.missions.forEach((text, i) => {
+    const b = document.createElement("button");
+    b.className = "m-item" + (missionDone[i] ? " on" : "");
+    b.innerHTML = '<span class="box"></span><span></span>';
+    b.lastChild.textContent = text;
+    b.onclick = () => {
+      missionDone[i] = !missionDone[i];
+      renderMissions();
+    };
+    els.mList.append(b);
+  });
+  const allDone = missionDone.every(Boolean);
+  els.hintText.textContent = allDone
+    ? "다 해 봤어요! 이제 왼쪽에서 더 넣고 싶은 기능이나 바꾸고 싶은 느낌을 골라 AI에게 말해 보세요."
+    : "직접 써 보면서 '이런 기능도 있으면 좋겠다' 싶은 걸 떠올려 보세요.";
+  els.hintText.hidden = false;
+}
+
+/* --- 왼쪽 아래: 상황별 안내와 다시 말하기 --- */
+function renderDock() {
+  const d = els.dock;
+  if (busy) {
+    d.innerHTML = '<p class="dock-note">AI가 일하는 중이에요. 가운데에서 코드가 써지는 모습을 지켜보세요.</p>';
+    return;
+  }
+  if (cur !== 7) {
+    d.innerHTML = built
+      ? '<p class="dock-note">앱이 완성됐어요! 오른쪽에서 직접 눌러 본 뒤, 더 좋게 만들러 가요.</p><button class="primary" id="toCheck" style="width:100%">다음: 확인하기 →</button>'
+      : '<p class="dock-note">AI가 곧 일을 시작해요.</p>';
+    const b = document.getElementById("toCheck");
+    if (b) b.onclick = () => go(6);
+    return;
+  }
+
+  const t = TYPES[cfg.type];
+  const remain = t.feats.filter((x) => !cfg.feats.includes(x.id));
+  d.innerHTML = '<div class="dock-title">다시 말하기<span>단어를 골라 더 좋게 만들어 달라고 해요</span></div>';
+
+  // 더할 기능: 여러 개 고를 수 있어요
+  const featRow = document.createElement("div");
+  featRow.className = "r2-row";
+  featRow.innerHTML = '<div class="r2-label">더할 기능 · 여러 개 가능</div>';
+  if (remain.length) {
+    const box = document.createElement("div");
+    box.className = "r2-opts";
+    remain.forEach((x) => {
+      const on = R2.feats.includes(x.id);
+      const b = document.createElement("button");
+      b.className = "chipx" + (on ? " on" : "");
+      b.textContent = x.label;
+      b.onclick = () => {
+        R2.feats = on ? R2.feats.filter((v) => v !== x.id) : [...R2.feats, x.id];
+        renderDock();
+      };
+      box.append(b);
+    });
+    featRow.append(box);
+  } else {
+    featRow.insertAdjacentHTML("beforeend", '<div class="r2-wait">넣을 수 있는 기능을 모두 넣었어요.</div>');
+  }
+  d.append(featRow);
+
+  // 느낌: 하나만
+  const themeRow = document.createElement("div");
+  themeRow.className = "r2-row";
+  themeRow.innerHTML = '<div class="r2-label">느낌</div>';
+  const tbox = document.createElement("div");
+  tbox.className = "r2-opts";
+  [...Object.entries(THEMES).filter(([k]) => k !== cfg.theme).map(([k, x]) => [k, x.label]), [null, "지금 그대로"]].forEach(([v, label]) => {
+    const b = document.createElement("button");
+    b.className = "chipx" + (v === null ? " keep" : "") + (R2.theme === v ? " on" : "");
+    b.textContent = label;
+    b.onclick = () => { R2.theme = v; renderDock(); };
+    tbox.append(b);
+  });
+  themeRow.append(tbox);
+  d.append(themeRow);
+
+  const sentence = r2Text();
+  d.insertAdjacentHTML("beforeend",
+    `<div class="r2-sentence${sentence ? "" : " is-empty"}">${sentence ? "\"" + esc(sentence) + "\"" : "더 넣고 싶은 기능이나 바꾸고 싶은 느낌을 골라 보세요."}</div>
+     <div class="dock-btns"><button class="primary" id="send2"${sentence ? "" : " disabled"}>AI에게 보내기</button><button class="secondary" id="toSummary">정리 보기 →</button></div>`);
+  document.getElementById("send2").onclick = send2;
+  document.getElementById("toSummary").onclick = () => go(8);
+}
+
+function r2Text() {
+  const parts = [];
+  if (R2.feats.length) parts.push(`${featList(cfg.type, R2.feats)} 기능도 넣어줘.`);
+  if (R2.theme) parts.push(`색은 ${THEMES[R2.theme].label} 바꿔줘.`);
+  return parts.join(" ");
+}
+
+function send2() {
+  const text = r2Text();
+  if (!text || busy) return;
+  const changes = [];
+  if (R2.feats.length) {
+    const label = featList(cfg.type, R2.feats);
+    cfg.feats.push(...R2.feats);
+    changes.push({ key: "feat", plan: label + " 더하기", reply: `${label} 기능을 더했어요.` });
+  }
+  if (R2.theme) {
+    const label = THEMES[R2.theme].label;
+    cfg.theme = R2.theme;
+    changes.push({ key: "theme", plan: "색을 " + label, reply: `색을 ${label} 바꿨어요.` });
+  }
+  R2.feats = []; R2.theme = null;
+  run(text, true, changes);
+}
+
+/* =========================================================
+   공통
+   ========================================================= */
+function goHome() {
+  resetPrompt();
+  resetWork();
+  lastPrompt = "";
+  cfg = null;
+  go(0);
+}
+
+$("#homeBtn").onclick = goHome;
+els.skip.onclick = () => { skip = true; };
+els.fsBtn.onclick = () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen();
+};
+document.addEventListener("fullscreenchange", () => {
+  els.fsBtn.textContent = document.fullscreenElement ? "전체 화면 끄기" : "전체 화면";
+});
+
+// 발표 리모컨이나 키보드 화살표로 넘기기
+document.addEventListener("keydown", (e) => {
+  if (SCREENS[cur].work) return;
+  if (["ArrowRight", "PageDown"].includes(e.key)) { e.preventDefault(); if (!els.nextBtn.disabled) els.nextBtn.click(); }
+  if (["ArrowLeft", "PageUp"].includes(e.key) && cur > 0) { e.preventDefault(); els.prevBtn.click(); }
+});
+
+// 3분 동안 아무도 안 만지면 첫 화면으로 (박람회용)
+let lastTouch = Date.now();
+const bump = () => { lastTouch = Date.now(); };
+["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, bump, true));
+els.frame.addEventListener("load", () => {
+  try {
+    const doc = els.frame.contentDocument;
+    ["pointerdown", "keydown"].forEach((ev) => doc.addEventListener(ev, bump, true));
+    doc.addEventListener("pointerdown", () => { els.checkHint.hidden = true; }, { once: true });
+  } catch (e) {}
+});
+setInterval(() => {
+  if (cur === 0 || busy) return;
+  if (Date.now() - lastTouch > 180000) goHome();
+}, 5000);
+
+// 문장 하나는 한 줄에: 여러 문장이면 문장마다 새 줄에서 시작
+document.querySelectorAll(".lead, .note, .callout, .cols3 p, .cbox .res").forEach((p) => {
+  if (p.children.length) return;
+  const parts = p.textContent.trim().split(/(?<=[.!?])\s+/);
+  if (parts.length < 2) return;
+  p.innerHTML = parts.map((t) => '<span class="sent">' + esc(t) + "</span>").join("");
+});
+
+/* QR 코드 창 */
+function showQr() {
+  const box = document.getElementById("qrBox");
+  document.getElementById("qrUrl").textContent = APP_URL;
+  if (typeof qrcode === "undefined") {
+    box.innerHTML = "<p>QR 코드를 만들 수 없어요</p>";
+  } else {
+    const qr = qrcode(0, "M");
+    qr.addData(APP_URL);
+    qr.make();
+    const n = qr.getModuleCount();
+    let d = "";
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) d += "M" + x + " " + y + "h1v1h-1z";
+    box.innerHTML = '<svg viewBox="-2 -2 ' + (n + 4) + " " + (n + 4) + '" role="img" aria-label="이 체험관 주소 QR 코드"><rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#ffffff"/><path d="' + d + '" fill="#1c1c1a"/></svg>';
+  }
+  document.getElementById("qrModal").hidden = false;
+}
+document.getElementById("qrBtn").onclick = showQr;
+document.getElementById("qrClose").onclick = () => { document.getElementById("qrModal").hidden = true; };
+document.getElementById("qrModal").onclick = (e) => { if (e.target.id === "qrModal") e.target.hidden = true; };
+
+goHome();
+</script>
+</body>
+</html>
