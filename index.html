@@ -216,12 +216,12 @@
   .cover-foot { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-top: 24px; }
   .cover-foot .note { margin: 0; }
   .cover-foot .qr-btn { margin: 0; }
-  .demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; margin-top: 32px; }
-  .d-panel { height: 220px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 3px; transition: border-color .3s; }
+  .demo { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 12px; margin-top: 32px; }
+  .d-panel { height: 300px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 3px; transition: border-color .3s; }
   .d-panel.on { border-color: var(--ink); }
   .d-k { font-family: var(--mono); font-size: 13px; color: var(--muted); transition: color .3s; }
   .d-panel.on .d-k { color: var(--accent); }
-  .d-prompt { font-size: 19px; line-height: 1.55; }
+  .d-prompt { font-size: 18px; line-height: 1.55; }
   .d-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: text-bottom; background: var(--accent); }
   .d-code { background: var(--code-bg); border-color: var(--code-bg); }
   .d-code.on { border-color: #f0a36b; }
@@ -229,7 +229,8 @@
   .d-code.on .d-k { color: #f0a36b; }
   .d-code pre { margin: 0; font-family: var(--mono); font-size: 13px; line-height: 1.65; color: var(--code-ink); white-space: pre; }
   .d-code pre .t-tag { color: #f0a36b; }
-  .d-app { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #ffffff; border: 1px solid var(--line); border-radius: 3px; opacity: 0; transform: scale(.97); transition: opacity .5s, transform .5s; }
+  .d-app { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: #ebeae5; border-radius: 3px; overflow: hidden; opacity: 0; transform: scale(.97); transition: opacity .5s, transform .5s; }
+  .d-app img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
   .d-app.show { opacity: 1; transform: none; }
   .mini-title { font-size: 14px; color: #666666; }
   .mini-big { font-size: 38px; color: #222222; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
@@ -438,7 +439,7 @@
         <div class="demo" aria-hidden="true">
           <div class="d-panel" id="dP1"><span class="d-k">1 말하기</span><div class="d-prompt" id="dPrompt"></div></div>
           <div class="d-panel d-code" id="dP2"><span class="d-k">2 AI가 만들기</span><pre id="dCode"></pre></div>
-          <div class="d-panel" id="dP3"><span class="d-k">3 완성</span><div class="d-app" id="dApp"></div></div>
+          <div class="d-panel d-done" id="dP3"><span class="d-k" id="dK3">3 완성</span><div class="d-app" id="dApp"></div></div>
         </div>
         <div class="cover-foot">
           <button class="btn-sub qr-btn" id="qrBtn"><span class="qr-ico" aria-hidden="true"></span>QR 코드로 휴대폰에서 열기</button>
@@ -2251,19 +2252,24 @@ document.querySelectorAll(".lead, .note, .callout, .cols3 p, .cbox .res").forEac
 /* 표지 미리보기: 말하기 → AI가 코드 쓰기 → 완성 을 계속 돌려요 */
 const DEMOS = [
   {
-    prompt: "우리 반 학생들이 쓸 타이머 앱을 만들어줘.",
-    code: ['<h1>모둠 활동 타이머</h1>', '<div id="time">05:00</div>', '<button id="start">시작</button>', '', '.time { font-size: 96px; }', '', 'start.onclick = () => {', '  timer = setInterval(tick, 1000);', '};'],
-    app: '<div class="mini-title">모둠 활동 타이머</div><div class="mini-big">05:00</div><span class="mini-btn">시작</span>'
+    name: "그림으로 말해요", img: "apps/drawing.jpg",
+    prompt: "선생님이 방을 만들면 학생들이 그림으로 답하는 수업 게임 만들어줘. 칠판 느낌으로!",
+    code: ['<div class="board">', '  <h1>그림으로 말해요</h1>', '</div>', '<button>교사로 시작</button>', '<button>학생으로 참여</button>', '', 'canvas.onpointermove = draw;']
   },
   {
-    prompt: "내가 쓸 할 일 목록 앱을 만들어줘. 끝낸 일은 줄을 그어줘.",
-    code: ['<h1>오늘 할 일</h1>', '<input id="text">', '<button>추가</button>', '<ul id="list"></ul>', '', 'li.done span {', '  text-decoration: line-through;', '}'],
-    app: '<div class="mini-title">오늘 할 일</div><div class="mini-row"><span class="mini-box on"></span><s>운동 30분</s></div><div class="mini-row"><span class="mini-box"></span>책 10쪽 읽기</div><div class="mini-row"><span class="mini-box"></span>물 마시기</div>'
+    name: "교실 탈출 프로젝트", img: "apps/escape.jpg",
+    prompt: "교실에서 하는 방탈출 게임 만들어줘. 사라진 자물쇠를 찾는 이야기로.",
+    code: ['<h1>교실 탈출 프로젝트</h1>', '<p>사라진 자물쇠</p>', '<button>다음</button>', '', 'if (answer === code) {', '  openLock();', '}']
   },
   {
-    prompt: "우리 가족이 쓸 제비뽑기 앱을 만들어줘. 꽃가루 효과도 넣어줘.",
-    code: ['<h1>오늘의 설거지 당번</h1>', '<div id="result">?</div>', '<button id="go">뽑기</button>', '', 'const items = ["아빠", "엄마", "나"];', 'go.onclick = () => {', '  celebrate();', '};'],
-    app: '<div class="mini-title">오늘의 설거지 당번</div><div class="mini-big">엄마</div><span class="mini-btn">뽑기</span>'
+    name: "릴레이 서재", img: "apps/relay.jpg",
+    prompt: "친구들과 한 문장씩 이어서 이야기를 쓰는 앱 만들어줘.",
+    code: ['<h1>릴레이 서재</h1>', '<p>한 문장씩 이어가는 이야기</p>', '<textarea id="next"></textarea>', '', 'story.push(sentence);', 'saveStory(story);']
+  },
+  {
+    name: "그램그램 셰프", img: "apps/chef.jpg",
+    prompt: "재료의 양을 재고 셰프에게 평가받는 요리 게임 만들어줘.",
+    code: ['<h1>그램그램 셰프</h1>', '<input type="range" id="gram">', '<button>시작하기</button>', '', 'const diff = Math.abs(gram - goal);', 'chef.say(diff < 5 ? "완벽해요!" : "다시!");']
   }
 ];
 let demoToken = 0;
@@ -2278,9 +2284,12 @@ function startDemo() {
     for (let k = 0; alive(); k = (k + 1) % DEMOS.length) {
       const d = DEMOS[k];
       [p1, p2, p3].forEach((p) => p.classList.remove("on"));
-      promptEl.textContent = ""; codeEl.innerHTML = ""; appEl.classList.remove("show"); appEl.innerHTML = d.app;
+      promptEl.textContent = ""; codeEl.innerHTML = ""; appEl.classList.remove("show");
+      appEl.innerHTML = '<img src="' + d.img + '" alt="' + d.name + ' 첫 화면">';
+      document.getElementById("dK3").textContent = "3 완성";
       if (still) {
         promptEl.textContent = d.prompt; codeEl.innerHTML = d.code.map(hl).join("\n"); appEl.classList.add("show");
+        document.getElementById("dK3").textContent = "3 완성 · " + d.name;
         return;
       }
       p1.classList.add("on");
@@ -2300,7 +2309,8 @@ function startDemo() {
       await sleep(500); if (!alive()) return;
       p2.classList.remove("on"); p3.classList.add("on");
       appEl.classList.add("show");
-      await sleep(3200);
+      document.getElementById("dK3").textContent = "3 완성 · " + d.name;
+      await sleep(4500);
     }
   })();
 }
