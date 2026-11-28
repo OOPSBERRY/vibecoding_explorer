@@ -1934,7 +1934,7 @@ function codeIntro(isEdit, alive) {
        </ol>
        <div class="track"><div id="introBar"></div></div>`;
   els.codeIntro.hidden = false;
-  const dur = isEdit ? 3000 : 5000;
+  const dur = isEdit ? 2000 : 2500;
   const t0 = performance.now();
   return new Promise((done) => {
     const tick = (now) => {
@@ -1950,10 +1950,10 @@ function codeIntro(isEdit, alive) {
 }
 
 function streamPlan(code, added, isEdit) {
-  if (!isEdit) return { total: code.length, dur: 23000 };
+  if (!isEdit) return { total: code.length, dur: 9000 };
   const lines = code.split("\n");
   const total = [...added].reduce((s, i) => s + lines[i].length + 1, 0);
-  return { total, dur: Math.min(15000, Math.max(4000, total * 45)) };
+  return { total, dur: Math.min(7000, Math.max(3000, total * 30)) };
 }
 
 function stream(code, added, isEdit, li, alive) {
@@ -2023,7 +2023,7 @@ async function run(text, isEdit, changes) {
   const added = diffAdded(prevCode, code);
 
   // 전체 걸리는 시간을 미리 계산해서 진행 막대로 보여 주기
-  const est = 1600 + 2000 + (isEdit ? 3000 : 5000) + streamPlan(code, added, isEdit).dur + 1000;
+  const est = 1200 + 1500 + (isEdit ? 2000 : 2500) + streamPlan(code, added, isEdit).dur + 800;
   const progress = setInterval(() => {
     const fill = document.getElementById("runFill");
     const left = document.getElementById("runLeft");
@@ -2034,11 +2034,11 @@ async function run(text, isEdit, changes) {
   }, 250);
 
   let li = addStep(m, "프롬프트를 읽고 있어요");
-  await wait(1600); if (!alive()) return;
+  await wait(1200); if (!alive()) return;
   finishStep(li, "프롬프트를 읽었어요");
 
   li = addStep(m, isEdit ? "지금 코드에서 바꿀 곳을 찾는 중" : "어떤 화면이 필요할지 계획을 세우는 중");
-  await wait(2000); if (!alive()) return;
+  await wait(1500); if (!alive()) return;
   finishStep(li, "계획: " + (isEdit
     ? changes.map((c) => c.plan).join(", ")
     : `제목 '${title}', ${featList(cfg.type, cfg.feats)}, ${THEMES[cfg.theme].label}`));
@@ -2054,7 +2054,7 @@ async function run(text, isEdit, changes) {
   finishStep(li, isEdit ? `코드 ${added.size}줄을 고쳤어요` : `코드 ${lines}줄을 썼어요`);
 
   li = addStep(m, "미리보기에 띄우는 중");
-  await wait(1000); if (!alive()) return;
+  await wait(800); if (!alive()) return;
   els.frame.srcdoc = code;
   els.building.hidden = true;
   els.stage.classList.remove("flash");
